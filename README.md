@@ -14,7 +14,7 @@ as the project is defined.
 
 ## Team
 
-- Mohamed Hussameldein Mohamed Hussein Oboda (2111011090)
+- Mohamed Oboda (2111011090)
 - (teammate to be added)
 
 ## Repository layout
