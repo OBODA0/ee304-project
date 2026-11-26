@@ -75,6 +75,18 @@ it, the PR body is incomplete — that is a blocking comment.
 What the reviewer checks: does the diff match the brief; is anything outside the claim touched;
 does it build; is the evidence real; what is claimed but unverified; is the door call correct.
 
+## Documents
+
+A document a person has to read and act on exists twice — `X.en.md` and `X.tr.md` — and both are
+written or edited in the same commit. Neither is a translation of the other: they are two versions
+of one decision, both sources of truth. If they ever disagree, the English one wins.
+
+**Paired:** `docs/adr/*.md`, `docs/notes/**`, and any new explanatory document added to `docs/`.
+
+**Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/tracker.md`,
+`docs/bench/**` (raw evidence, not prose), and every submission — proposal, report, slides — because
+they are marked in English.
+
 ## Skills
 
 Read the skill, do not improvise its procedure. `skills/README.md` records where each came from.
