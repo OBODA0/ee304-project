@@ -34,8 +34,7 @@ for the grade is in `docs/`.
 3. Branch `feat|fix|docs/<issue>-<slug>`.
 4. Work in small commits, building as you go.
 5. Open a PR using the template: issue link, the door call, evidence, what is unverified.
-6. Spawn a fresh agent to review it (§ Review). It did not write the change and gets only the
-   issue, the diff, the claim and the PR body.
+6. Spawn a fresh agent to review it (§ Review).
 7. Merge: two-way after review; one-way only after a human `APPROVED` comment.
 8. Delete the claim in the same PR; the merge closes the issue.
 

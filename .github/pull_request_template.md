@@ -26,7 +26,7 @@
 - [ ] Issue: #
 - [ ] Claim file `claims/…` included here and deleted by this merge
 - [ ] Only the files named in the claim are touched
-- [ ] Review posted by a spawned agent — `REVIEW: pass` (reviewer, link)
+- [ ] Review posted by a spawned agent — `REVIEW: pass` or `REVIEW: block` (reviewer, link)
 - [ ] Builds
 - [ ] Paired documents updated (`X.en.md` + `X.tr.md`) — or not applicable
 - [ ] Could not verify:
