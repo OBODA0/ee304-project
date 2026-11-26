@@ -18,6 +18,8 @@ for the grade is in `docs/`.
 
 - **`main` is never pushed to directly**, except a claim file or a docs edit the human approved for
   that specific commit. No standing permission, no "it was trivial".
+- **Check the branch before every commit** (`git branch --show-current`). A commit on `main` is a
+  mistake even before it is pushed.
 - **One concern per PR.** If the description needs two reasons, it is two PRs.
 - **Touch only the files named in the claim.** Anything else is a new issue, not a helpful detour.
 - **A claim is a commit.** If your push is rejected, someone else claimed it first: pull, pick
@@ -68,12 +70,28 @@ looked", not "a different human looked", because a phone call is invisible to th
 
 ## Review
 
-The reviewer never wrote the change, and works from a fresh context: the issue, the diff and this
-file. Not the author's reasoning. If the change cannot be understood without the author explaining
-it, the PR body is incomplete — that is a blocking comment.
+The agent that wrote a change never reviews it. It **spawns a fresh agent** for the review — a
+subagent or a new session — and gives it exactly the context the review needs:
 
-What the reviewer checks: does the diff match the brief; is anything outside the claim touched;
-does it build; is the evidence real; what is claimed but unverified; is the door call correct.
+- `AGENTS.md`
+- the issue: title, body, acceptance criteria
+- the diff (`git diff main...HEAD`), the claim file, and the PR body
+- the skills the review calls for: `skills/pr/SKILL.md` always, `skills/change-scope/SKILL.md` when
+  the diff might hold two purposes, `skills/verify-can-fail/SKILL.md` when a check or a measurement
+  is involved
+
+It does **not** get the author's conversation, reasoning, or failed attempts. If the reviewer cannot
+follow the change from that material alone, the PR body is incomplete — itself a blocking finding.
+
+The reviewer is read-only: it reads, it comments, it does not edit, push or "fix it while it's
+there". It posts its verdict as a PR comment beginning `REVIEW: pass` or `REVIEW: block`, followed by
+findings. A merge happens only after that comment exists.
+
+What it checks: does the diff match the brief; is anything outside the claim touched; does it build;
+is the evidence real; what is claimed but unverified; is the door call correct.
+
+For a **one-way door** the agent review is necessary but not sufficient — a human account must also
+comment `APPROVED` before the merge.
 
 ## Documents
 
