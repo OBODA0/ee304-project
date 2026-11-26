@@ -1,0 +1,32 @@
+name: Task
+description: A unit of work that can be claimed, done and merged on its own
+title: "[task] "
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What exists now, and why this is the next piece.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What is observably true when this is done — a behaviour, a measurement, a test, a file that exists.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files you may touch
+      description: The claim repeats this list. Anything outside it is a new issue, not a detour.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: The evidence a reviewer will check — build, bench-log line, paired documents.
+    validations:
+      required: true
