@@ -1,0 +1,39 @@
+# ---- STM32 / Keil MDK ----
+Objects/
+Listings/
+build/
+DebugConfig/
+RTE/_*/
+*.o
+*.d
+*.crf
+*.axf
+*.map
+*.lst
+*.lnp
+*.dep
+*.uvguix.*
+*.uvoptx
+*.scvd
+*.htm
+*.iex
+*.build_log.htm
+JLinkLog.txt
+
+*.bak
+*.hex
+*.bin
+*.elf
+
+# ---- tooling ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+~$*
