@@ -70,3 +70,37 @@ reading bodies instead of dependencies. Say so in the plan's Notes when it happe
 - Plan issue body: Destination, Notes, Decisions so far, Not yet specified, Out of scope.
 - Ticket body: the question only. Answers go in a resolution comment, assets in links.
 - Decisions that outlive the plan: `docs/adr/NNNN-title.md`. Shared vocabulary: `GLOSSARY.md`.
+
+## Project board
+
+- **Project:** `EE304 Project` — number **1**, <https://github.com/users/OBODA0/projects/1>, id `PVT_kwHOCqPEP84BtYEu`, linked to this repo.
+- **Status field:** `PVTSSF_lAHOCqPEP84BtYEuzhrh19Y`, options:
+
+| Status | Option id | Meaning |
+|---|---|---|
+| Backlog | `6a10620d` | not started |
+| Ready | `79401d24` | specified, unclaimed |
+| Claimed | `cafb1e82` | claim file pushed to main |
+| In progress | `8146d1e2` | being worked |
+| In review | `c76184c9` | PR open, review not yet posted |
+| Done | `9fed08aa` | merged and closed |
+
+**Setting an item's status** needs the item id (`gh project item-list 1 --owner OBODA0 --format json`):
+
+```bash
+gh api graphql -f query='
+mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){
+  updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){
+    projectV2Item { id }
+  }
+}' -f p=PVT_kwHOCqPEP84BtYEu -f i=<item-id> \
+   -f f=PVTSSF_lAHOCqPEP84BtYEuzhrh19Y -f o=cafb1e82
+```
+
+**Auth:** the fine-grained token `gh` normally uses can read projects but cannot create or edit them. Project-write commands need a token carrying the classic `project` scope:
+
+```bash
+GH_TOKEN=<classic token> gh project ... # or: export GH_TOKEN
+```
+
+Everything else (issues, PRs, labels, sub-issues, dependencies) works with the fine-grained token.
