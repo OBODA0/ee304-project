@@ -35,7 +35,8 @@ for the grade is in `docs/`.
 4. Work in small commits, building as you go.
 5. Open a PR using the template: issue link, the door call, evidence, what is unverified.
 6. Spawn a fresh agent to review it (§ Review).
-7. Merge: two-way after review; one-way only after a human `APPROVED` comment.
+7. Wait for the verdict and the approval (§ Waiting), then merge: two-way after review; one-way
+   only after a human `APPROVED`.
 8. Delete the claim in the same PR; the merge closes the issue.
 
 ## Claims
@@ -92,6 +93,30 @@ is the evidence real; what is claimed but unverified; is the door call correct.
 
 For a **one-way door** the agent review is necessary but not sufficient — a human account must also
 comment `APPROVED` before the merge.
+
+## Waiting
+
+After opening a PR, do not sit in the turn waiting for a verdict. Start the watcher and end the
+turn; its exit wakes you:
+
+```bash
+scripts/watch-pr.sh OBODA0/ee304-project <pr> 180
+```
+
+It polls every 30 s and exits the moment a **new** comment starts with `REVIEW:` or `APPROVED`,
+printing the comment. It exits 1 at the deadline, so nothing runs forever. Kill it when the PR
+closes either way.
+
+**Approval may come from chat instead of GitHub.** When the human approves in conversation, the agent
+transcribes it into the PR before merging, verbatim, with the source and time:
+
+```
+APPROVED (via chat, 21:04) — "merge it, the step 6 wording is what I wanted"
+```
+
+Never paraphrase an approval and never merge on "seems fine" from earlier in a session. The quote is
+the only evidence the teammate's agent will have that a human looked, and it is a convention, not a
+check: an agent that fabricates one has broken the rule and left no trace but the lie.
 
 ## Documents
 
