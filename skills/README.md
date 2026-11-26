@@ -15,7 +15,7 @@ absolute paths.
 | `implement` | ditto | edited: Skill-tool calls, test/typecheck language made toolchain-neutral |
 | `checkpoints` | ditto | verbatim + repo header |
 | `unslop` | ditto | verbatim + repo header |
-| `pr` | ditto | edited: added a note on firmware evidence |
+| `pr` | Dex Horthy / Humanlayer, `show-me` (see `metadata.credits` in the file) | edited: added a note on firmware evidence |
 | `change-scope` | ditto | verbatim + repo header |
 | `live-document-edit` | ditto | verbatim + repo header |
 | `verify-can-fail` | ditto | verbatim + repo header |
