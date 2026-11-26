@@ -8,13 +8,13 @@ Projects board.
 
 | Label | Applied to | Meaning |
 |---|---|---|
-| `wayfinder:map` | the one map issue | the map, an index of decisions, not a store |
-| `wayfinder:grilling` | ticket | a decision resolved by talking it through |
-| `wayfinder:research` | ticket | a fact gathered from outside the repo |
-| `wayfinder:prototype` | ticket | a rough artifact exists to react to |
-| `wayfinder:task` | ticket | manual work that must happen before a decision can be made |
+| `work:plan` | the one plan issue | the plan, an index of decisions, not a store |
+| `work:grilling` | ticket | a decision resolved by talking it through |
+| `work:research` | ticket | a fact gathered from outside the repo |
+| `work:prototype` | ticket | a rough artifact exists to react to |
+| `work:task` | ticket | manual work that must happen before a decision can be made |
 
-`wayfinder:*` are the only labels a map and its tickets carry. Do not add triage labels to them.
+`work:*` are the only labels a plan and its tickets carry. Do not add triage labels to them.
 
 ## Wayfinding operations
 
@@ -25,15 +25,15 @@ conventions while they work.
 ```bash
 R="OBODA0/ee304-project"
 
-# the map
-gh issue create --repo "$R" --title "Map: <effort>" --label "wayfinder:map" --body-file map.md
+# the plan
+gh issue create --repo "$R" --title "Plan: <effort>" --label "work:plan" --body-file plan.md
 
 # a ticket
-gh issue create --repo "$R" --title "<the question, as a title>"     --label "wayfinder:grilling" --body-file ticket.md
+gh issue create --repo "$R" --title "<the question, as a title>"     --label "work:grilling" --body-file ticket.md
 
-# make a ticket a child of the map (needs the numeric id, not the number)
+# make a ticket a child of the plan (needs the numeric id, not the number)
 CHILD=$(gh api "repos/$R/issues/<ticket#>")
-gh api -X POST "repos/$R/issues/<map#>/sub_issues" -F sub_issue_id="$(echo "$CHILD" | jq .id)"
+gh api -X POST "repos/$R/issues/<plan#>/sub_issues" -F sub_issue_id="$(echo "$CHILD" | jq .id)"
 
 # X is blocked by Y (again: numeric ids)
 Y=$(gh api "repos/$R/issues/<Y#>" --jq .id)
@@ -61,12 +61,12 @@ for n in $(gh issue list --repo "$R" --state open --json number --jq '.[].number
 done
 ```
 
-**Fallback** if either feature is ever unavailable: list children as a task list in the map body,
+**Fallback** if either feature is ever unavailable: list children as a task list in the plan body,
 write blockers as a `Blocked by: #12, #13` line in the ticket body, and compute the frontier by
-reading bodies instead of dependencies. Say so in the map's Notes when it happens.
+reading bodies instead of dependencies. Say so in the plan's Notes when it happens.
 
 ## Where things live
 
-- Map issue body: Destination, Notes, Decisions so far, Not yet specified, Out of scope.
+- Plan issue body: Destination, Notes, Decisions so far, Not yet specified, Out of scope.
 - Ticket body: the question only. Answers go in a resolution comment, assets in links.
-- Decisions that outlive the map: `docs/adr/NNNN-title.md`. Shared vocabulary: `GLOSSARY.md`.
+- Decisions that outlive the plan: `docs/adr/NNNN-title.md`. Shared vocabulary: `GLOSSARY.md`.
