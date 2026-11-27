@@ -31,11 +31,13 @@ for the grade is in `docs/`.
 
 1. `git pull` on `main`.
 2. Claim the task (below) and push the claim.
-3. Branch `feat|fix|docs/<issue>-<slug>`.
+3. Branch `feat|fix|docs/<issue>-<slug>`. Work that no plan ticket covers — process, docs, tooling —
+   uses `docs|chore/<slug>` with no number; project work always carries its issue.
 4. Work in small commits, building as you go.
 5. Open a PR using the template: issue link, the door call, evidence, what is unverified.
 6. Spawn a fresh agent to review it (§ Review).
-7. Merge: two-way after review; one-way only after a human `APPROVED` comment.
+7. Wait for the verdict and the approval (§ Waiting), then merge: two-way after the review; one-way
+   only after a human approval.
 8. Delete the claim in the same PR; the merge closes the issue.
 
 ## Claims
@@ -59,9 +61,9 @@ issue. There is no expiry on a claim: if one looks abandoned, ask.
 
 Two-way and one-way, decided by path, with one state trigger.
 
-**One-way** (needs an agent review **and** a human `APPROVED` comment): `hardware/**`, the pin map
-file, `AGENTS.md`, `skills/**`, `.github/**`, money spent on a part, and anything submitted to
-Canvas.
+**One-way** (needs an agent review **and** a human approval recorded on the PR — § Waiting says how):
+`hardware/**`, the pin map file, `AGENTS.md`, `skills/**`, `scripts/**`, `.github/**`, money spent on a
+part, and anything submitted to Canvas.
 
 **Two-way** (agent review is enough, and the reviewer may merge): everything else.
 
@@ -90,8 +92,37 @@ findings. A merge happens only after that comment exists.
 What it checks: does the diff match the brief; is anything outside the claim touched; does it build;
 is the evidence real; what is claimed but unverified; is the door call correct.
 
-For a **one-way door** the agent review is necessary but not sufficient — a human account must also
-comment `APPROVED` before the merge.
+For a **one-way door** the agent review is necessary but not sufficient — a human approval must also be
+recorded on the PR. § Waiting defines the two places it can come from, and why it names a commit.
+
+## Waiting
+
+After opening a PR, do not sit in the turn waiting for a verdict. Start the watcher and end the turn;
+its exit wakes you:
+
+```bash
+scripts/watch-pr.sh OBODA0/ee304-project <pr> 180
+```
+
+It polls every 30 s and exits the moment a **new** comment starts with `REVIEW:` or `APPROVED`,
+printing it. It exits 1 at the deadline or when the PR stops being open, and 2 on bad arguments or an
+unreadable PR, so no process outlives its purpose.
+
+**Approval has two sources.** A human may approve on the PR, or in chat. When it comes from chat the
+agent transcribes it before merging, verbatim, with source and time:
+
+```
+APPROVED 44e68c9 (via chat, 2026-11-27 21:04) — "merge it, the step 6 wording is what I wanted"
+```
+
+**An approval names the commit it approved.** Check `git rev-parse --short HEAD` still matches before
+merging; if the branch moved, the approval is void and must be asked for again. A comment is not bound
+to a commit the way a GitHub review approval is, and a blanket "go ahead" for work nobody has seen is
+exactly the failure this rule exists to prevent.
+
+Never paraphrase an approval, and never merge on "seems fine" from earlier in a session. The quote is
+the only evidence the teammate's agent will have that a human looked, and it is a convention, not a
+check: an agent that fabricates one has broken the rule and left no trace but the lie.
 
 ## Documents
 
@@ -102,7 +133,8 @@ of one decision, both sources of truth. If they ever disagree, the English one w
 **Paired:** `docs/adr/*.md`, `docs/notes/**`, and any new explanatory document added to `docs/`.
 
 **Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/tracker.md`,
-`docs/bench/**` (raw evidence, not prose), and every submission — proposal, report, slides — because
+`docs/bench/**` (raw evidence, not prose), directory scaffolding (`*/README.md` used as a stub), and
+every submission — proposal, report, slides — because
 they are marked in English.
 
 ## Skills
