@@ -20,6 +20,7 @@ absolute paths.
 | `live-document-edit` | ditto | verbatim + repo header |
 | `verify-can-fail` | ditto | verbatim + repo header |
 | `principle-explain-the-number` | ditto | verbatim + repo header |
+| `waiting` | this repo | new: the watch/approval loop, written here after four blocked reviews |
 | `handoff` | ditto | edited: one Skill-tool call |
 
 A skill is added only when a task has already repeated without it.

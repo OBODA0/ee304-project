@@ -5,8 +5,9 @@ description: Wait for a review verdict and, on a one-way door, a human approval 
 
 # Waiting
 
-Two gates must clear before a merge: the review verdict, and — only for a one-way door — a human
-approval. Either may arrive first. Neither is sufficient alone.
+A merge needs a **`REVIEW: pass`** for the commit being merged, and — on a one-way door — a **human
+approval** for that same commit. A `REVIEW: block` stops the merge outright, whatever else has arrived.
+Neither gate is a merge on its own, and one passing gate never substitutes for the other.
 
 ## Read before you watch
 
@@ -17,9 +18,9 @@ afterwards. So before any run:
 gh pr view <n> --repo <owner/repo> --json state,headRefOid,comments,reviews
 ```
 
-Read what is already there: the verdict, the approval, the head commit they name. If both gates
-already hold for the current head, merge — do not start a watcher to discover something you could have
-read.
+Read what is already there: the verdict, the approval, and the commit each one names. If both gates
+already hold for the current head, merge. Do not start a watcher to discover something you could have
+read, and do not watch for a comment that predates the run — it will never fire.
 
 ## Then watch, and end the turn
 
@@ -28,24 +29,32 @@ scripts/watch-pr.sh <owner/repo> <n> 180
 ```
 
 It polls every 30 s. Exit 0 on the first new comment whose first line starts with `REVIEW:` or
-`APPROVED` (that first line is all it prints); exit 1 at the deadline or when the PR stops being open;
-exit 2 on bad arguments or when the PR cannot be read at startup. The process exit is what wakes the
-agent, so end the turn rather than waiting inside it.
+`APPROVED`; exit 1 at the deadline or when the PR stops being open; exit 2 on bad arguments or when the
+PR cannot be read at startup. On exit 0 it prints a `woke:` line and then one tab-separated line per
+matching comment: id, author, createdAt, first line. The process exit is what wakes the agent, so end
+the turn rather than waiting inside it.
+
+The watcher reads `.comments` only. A GitHub *review approval* lives in `.reviews` and will not wake
+it — transcribe such an approval into a comment, or check for it by reading the PR.
 
 ## After the wake
 
-- **One gate seen:** read the PR again. If the other gate already held, merge; if not, start the
-  watcher again for it.
-- **Both seen:** merge.
-- **Exit 1:** read the PR yourself. The watcher never decides a merge; it only stops you waiting blind.
+1. Read the PR again: state, head commit, the gates and the commit each one names.
+2. **A `REVIEW: block` ends it.** Reply on the PR, fix the findings, and start over. Nothing else that
+   arrives makes a block mergeable.
+3. Merge only when all of these hold: `REVIEW: pass <sha>` where `<sha>` is the current head; and, for
+   a one-way door, an approval naming that same head.
+4. One gate present and the other missing: if the missing gate is a thing someone still has to do,
+   start the watcher again for it; if it is not coming, say so on the PR and stop.
+5. Exit 1 at the deadline: read the PR yourself. If a gate is still missing and you expect it, run the
+   watcher again; otherwise say so and stop. The watcher never decides a merge.
 
 ## Approval sources
 
 All three end up recorded on the PR:
 
 - a comment starting with `APPROVED`;
-- a GitHub review approval — the watcher reads `.comments` only, so transcribe the review approval into
-  a comment;
+- a GitHub review approval, transcribed into a comment by the agent;
 - the human saying so in chat, transcribed verbatim with its source and time:
   `APPROVED <sha> (via chat, <date time>) — "<their exact words>"`.
 
@@ -57,19 +66,20 @@ indistinguishable from a true one, which is the property the whole gate depends 
 An unbound verdict or approval describes code that may no longer exist.
 
 - The reviewer ends its verdict `REVIEW: pass <sha>` or `REVIEW: block <sha>`, naming the head it read.
-- Every approval names the same commit.
-- Before merging, compare against the **PR head**, not the local checkout:
+- Every approval names that same commit.
+- Before merging, take the head from the PR — never from the working tree — and merge against it:
 
 ```bash
 sha=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
 gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$sha"
 ```
 
-`--match-head-commit` is the check that matters, because the merge acts on the PR head, not on
-whatever the working tree holds. If either gate names a different commit, it is void — ask again. A
-squash merge produces a new commit; the gates bind the branch head that was merged, not the squash sha.
+`--match-head-commit` makes the server refuse if the PR head moved between your check and the merge,
+so the tool enforces what step 3 asks you to verify. If either gate names a different commit, it is
+void: ask again. A squash merge produces a new commit; the gates bind the branch head that was merged,
+not the squash sha.
 
 ## If a gate never arrives
 
-Say so in the PR and stop. Do not merge on "seems fine", do not paraphrase an approval from earlier in
-a session, and do not treat a reviewer's pass as a merge approval: it is one of the two gates.
+Say so on the PR and stop. Do not merge on "seems fine", do not paraphrase an approval from earlier in
+a session, and do not treat a reviewer's pass as a merge approval: it clears one of the two gates.
