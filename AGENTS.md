@@ -35,7 +35,8 @@ for the grade is in `docs/`.
 4. Work in small commits, building as you go.
 5. Open a PR using the template: issue link, the door call, evidence, what is unverified.
 6. Spawn a fresh agent to review it (§ Review).
-7. Merge: two-way after review; one-way only after a human `APPROVED` comment.
+7. Wait for both (§ Waiting), then merge: two-way after the review; one-way only after a human
+   approval.
 8. Delete the claim in the same PR; the merge closes the issue.
 
 ## Claims
@@ -59,7 +60,8 @@ issue. There is no expiry on a claim: if one looks abandoned, ask.
 
 Two-way and one-way, decided by path, with one state trigger.
 
-**One-way** (needs an agent review **and** a human `APPROVED` comment): `hardware/**`, the pin map
+**One-way** (needs an agent review **and** a human approval recorded on the PR — § Waiting says
+how): `hardware/**`, the pin map
 file, `AGENTS.md`, `skills/**`, `.github/**`, money spent on a part, and anything submitted to
 Canvas.
 
@@ -90,8 +92,43 @@ findings. A merge happens only after that comment exists.
 What it checks: does the diff match the brief; is anything outside the claim touched; does it build;
 is the evidence real; what is claimed but unverified; is the door call correct.
 
-For a **one-way door** the agent review is necessary but not sufficient — a human account must also
-comment `APPROVED` before the merge.
+For a **one-way door** the agent review is necessary but not sufficient — a human approval must also
+be recorded on the PR. § Waiting defines the sources and the commit binding.
+
+## Waiting
+
+Two things must exist before a merge: the review verdict, and — for a one-way door — a human
+approval. They may arrive in either order and neither is sufficient alone.
+
+Open the PR, start the watcher, end the turn:
+
+```bash
+scripts/watch-pr.sh OBODA0/ee304-project <pr> 180
+```
+
+It polls every 30 s and exits the moment a **new** comment starts with `REVIEW:` or `APPROVED`,
+printing it. It exits 1 at the deadline or when the PR stops being open, and 2 when it cannot read the
+PR at all. **After any exit 1, look at the PR yourself** — the watcher never decides a merge, it only
+stops you waiting blind.
+
+The watcher reads comments only. A GitHub *review approval* lives in a different field and does not
+wake it, so transcribe such an approval into a comment, and re-run the watcher if the verdict you were
+also waiting for arrived while it was not running.
+
+**An approval has three sources**, and all three end up recorded on the PR:
+
+- a comment starting with `APPROVED`;
+- a GitHub review approval, transcribed into a comment by the agent;
+- the human saying so in chat, transcribed verbatim with its source and time:
+  `APPROVED 44e68c9 (via chat, 2026-11-27 21:04) — "merge it"`.
+
+**Every approval names the commit it approved.** Before merging, check that `git rev-parse --short HEAD`
+still matches. If the branch moved, the approval is void and has to be asked for again: a comment is
+not bound to a commit the way a review approval is.
+
+Never paraphrase an approval, and never merge on "seems fine" from earlier in a session. The quote is
+the only evidence the teammate's agent will have that a human looked, and it is a convention, not a
+check: an agent that fabricates one has broken the rule and left no trace but the lie.
 
 ## Documents
 

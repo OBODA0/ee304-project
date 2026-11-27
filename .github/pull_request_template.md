@@ -17,7 +17,7 @@
 
 <!-- One-way paths: hardware/**, the pin map file, AGENTS.md, skills/**, .github/**, money spent on a
      part, anything submitted to Canvas. If this line says one-way, do not merge without a human
-     comment beginning with APPROVED. -->
+     approval recorded on the PR — see `## Waiting` in `AGENTS.md`. -->
 
 **Blast Radius:**
 
