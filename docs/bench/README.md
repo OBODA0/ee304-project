@@ -13,5 +13,5 @@ One file per bench session: `YYYY-MM-DD.md`. Append-only, English only — this 
 - Not verified: <what this session did not establish>
 ```
 
-The rule the report depends on: **if it is not in a bench log, it did not run.** A PR that changes
-firmware appends here, or states in the PR body why there was nothing to run.
+Evidence is a line here, or a capture linked from the PR (`skills/pr/SKILL.md` accepts either). A PR
+that changes firmware appends here, or states in the body why there was nothing to run.
