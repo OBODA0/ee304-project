@@ -66,6 +66,8 @@ indistinguishable from a true one, which is the property the whole gate depends 
 An unbound verdict or approval describes code that may no longer exist.
 
 - The reviewer ends its verdict `REVIEW: pass <sha>` or `REVIEW: block <sha>`, naming the head it read.
+  A short sha (7 or more characters) is enough; the check below compares it as a prefix of the full
+  head, so `153fe83` and `153fe83583c6200376ff7ce525f46fd904918dc8` both bind to the same commit.
 - Every approval names that same commit.
 - Before merging, compare the gate's commit with the PR head — never with the working tree — and pass
   the **gate's** sha to the merge, not the head you just fetched:
@@ -73,11 +75,12 @@ An unbound verdict or approval describes code that may no longer exist.
 ```bash
 verdict_sha=<the sha in "REVIEW: pass <sha>">
 head=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
-if [ "$verdict_sha" != "$head" ]; then
-  echo "verdict is for $verdict_sha, head is $head — the verdict is void, ask again"
-  exit 1
-fi
-gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$verdict_sha"
+[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha is too short to bind: $verdict_sha"; exit 1; }
+case "$head" in
+  "$verdict_sha"*) ;;
+  *) echo "verdict is for $verdict_sha, head is $head — the verdict is void, ask again"; exit 1 ;;
+esac
+gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$head"
 ```
 
 The comparison is yours to make: `--match-head-commit` only checks the PR head against the value you
