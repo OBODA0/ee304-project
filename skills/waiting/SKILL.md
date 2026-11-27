@@ -69,8 +69,8 @@ An unbound verdict or approval describes code that may no longer exist.
   A short sha (7 or more characters) is enough; the check below compares it as a prefix of the full
   head, so `153fe83` and `153fe83583c6200376ff7ce525f46fd904918dc8` both bind to the same commit.
 - Every approval names that same commit.
-- Before merging, compare the gate's commit with the PR head — never with the working tree — and pass
-  the **gate's** sha to the merge, not the head you just fetched:
+- Before merging, compare the gate's commit with the PR head — never with the working tree — then pin
+  the merge to that head:
 
 ```bash
 verdict_sha=<the sha in "REVIEW: pass <sha>">
@@ -83,10 +83,11 @@ esac
 gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$head"
 ```
 
-The comparison is yours to make: `--match-head-commit` only checks the PR head against the value you
-pass, and it never reads the verdict. Passing it the freshly fetched head would prove nothing — a stale
-`REVIEW: pass A` with head `B` would sail through. Passing `$verdict_sha` means the server refuses if
-the head moves between the check and the merge, which is the race the flag exists for.
+The binding is the `case` line: it refuses a verdict that names a different commit, which the flag
+could never do. `--match-head-commit` then makes the server refuse if the head moves between that check
+and the merge. Both are needed and neither substitutes for the other: the flag compares against the PR
+head and never reads the verdict, so passing it the verdict's own sha would bind nothing, and skipping
+the `case` line would accept a stale verdict entirely.
 
 If either gate names a different commit, it is void: ask again. A squash merge produces a new commit;
 the gates bind the branch head that was merged, not the squash sha.
