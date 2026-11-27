@@ -178,4 +178,4 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 Evidence is a bench-log line in `docs/bench/` or a capture (logic analyser, serial log, scope shot),
 not a screenshot. The door call comes from the path list in `AGENTS.md`, and a one-way door also
-needs a human `APPROVED` comment before merge.
+needs a human approval recorded on the PR — see `skills/waiting/SKILL.md`.

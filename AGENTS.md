@@ -35,7 +35,8 @@ for the grade is in `docs/`.
 4. Work in small commits, building as you go.
 5. Open a PR using the template: issue link, the door call, evidence, what is unverified.
 6. Spawn a fresh agent to review it (§ Review).
-7. Merge: two-way after review; one-way only after a human `APPROVED` comment.
+7. Wait for the verdict — and, on a one-way door, a human approval — as `skills/waiting/SKILL.md`
+   describes, then merge.
 8. Delete the claim in the same PR; the merge closes the issue.
 
 ## Claims
@@ -59,7 +60,8 @@ issue. There is no expiry on a claim: if one looks abandoned, ask.
 
 Two-way and one-way, decided by path, with one state trigger.
 
-**One-way** (needs an agent review **and** a human `APPROVED` comment): `hardware/**`, the pin map
+**One-way** (needs an agent review **and** a human approval recorded on the PR — `skills/waiting`):
+`hardware/**`, the pin map
 file, `AGENTS.md`, `skills/**`, `.github/**`, money spent on a part, and anything submitted to
 Canvas.
 
@@ -90,8 +92,10 @@ findings. A merge happens only after that comment exists.
 What it checks: does the diff match the brief; is anything outside the claim touched; does it build;
 is the evidence real; what is claimed but unverified; is the door call correct.
 
-For a **one-way door** the agent review is necessary but not sufficient — a human account must also
-comment `APPROVED` before the merge.
+A verdict names the commit it read; `skills/waiting/SKILL.md` states the full form, with the commit.
+
+For a **one-way door** the agent review is necessary but not sufficient — a human approval must also be
+recorded on the PR. `skills/waiting/SKILL.md` defines the sources and the commit binding.
 
 ## Documents
 
@@ -125,6 +129,7 @@ Read the skill, do not improvise its procedure. `skills/README.md` records where
 | A check or a measurement you have never seen fail | `skills/verify-can-fail/SKILL.md` |
 | Reporting a number (a measurement, a speedup, a size) | `skills/principle-explain-the-number/SKILL.md` |
 | Ending a session mid-thought | `skills/handoff/SKILL.md` |
+| Waiting for a verdict or an approval, and binding it to a commit | `skills/waiting/SKILL.md` |
 | Prose that reads like a machine wrote it | `skills/unslop/SKILL.md` |
 
 A skill is added only when a task has already repeated without it.
