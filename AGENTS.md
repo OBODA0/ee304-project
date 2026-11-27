@@ -92,8 +92,7 @@ findings. A merge happens only after that comment exists.
 What it checks: does the diff match the brief; is anything outside the claim touched; does it build;
 is the evidence real; what is claimed but unverified; is the door call correct.
 
-A verdict names the commit it read; `skills/waiting/SKILL.md` gives the form, and it is the only
-place the form is stated.
+A verdict names the commit it read; `skills/waiting/SKILL.md` states the full form, with the commit.
 
 For a **one-way door** the agent review is necessary but not sufficient — a human approval must also be
 recorded on the PR. `skills/waiting/SKILL.md` defines the sources and the commit binding.
