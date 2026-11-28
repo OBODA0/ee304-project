@@ -74,7 +74,11 @@ An unbound verdict or approval describes code that may no longer exist.
 
 ```bash
 door=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
-       | sed -n 's/^\*\*Door:\*\* *//p' | head -1)
+       | sed -n 's/^[*-]\{0,1\} *\*\*Door:\*\* *//p' | head -1 | tr -d '`' | awk '{print $1}')
+case "$door" in
+  one-way|two-way) ;;
+  *) echo "door not declared or unparseable: '$door'"; exit 1 ;;
+esac
 head=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
 
 verdict_sha=<the sha in "REVIEW: pass <sha>">
@@ -120,6 +124,18 @@ done
 
 Then run the merge sequence above. A loop that carries the merge itself would merge with no gate check and
 no `--match-head-commit`.
+
+## After the merge
+
+A merge that did not happen looks exactly like a quiet one. Confirm it:
+
+```bash
+git checkout main && git pull --ff-only
+git log --oneline -1
+```
+
+The squash commit should be there. If it is not, the merge was refused — most often "not mergeable" — and
+the PR is still open.
 
 ## If a gate never arrives
 
