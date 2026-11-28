@@ -105,7 +105,7 @@ of one decision, both sources of truth. If they ever disagree, the English one w
 
 **Paired:** `docs/adr/*.md`, `docs/notes/**`, and any new explanatory document added to `docs/`.
 
-**Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/tracker.md`,
+**Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/**` (read by agents),
 `docs/bench/**` (raw evidence, not prose), and every submission — proposal, report, slides — because
 they are marked in English.
 
