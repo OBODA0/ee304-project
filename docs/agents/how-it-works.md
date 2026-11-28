@@ -16,7 +16,7 @@ directory because a rule mentions it.
 |---|---|---|
 | `AGENTS.md` | Rules and router: non-negotiables, the loop, claims, doors, review, documents, skill table | every session, first |
 | `docs/agents/tracker.md` | GitHub operations: labels, sub-issues, dependencies, the frontier query, board ids | when touching issues or the board |
-| `skills/` (16 files) | Procedures as plain markdown, reached from the router | when the router names one |
+| `skills/` (16 skills + README) | Procedures as plain markdown, reached from the router | when the router names one |
 | `scripts/watch-pr.sh` | Polls one PR and exits when a verdict or approval arrives; the exit wakes the agent | after opening a PR |
 | `.github/` | PR template (door, evidence, claim, checks) and the issue form | every PR, every task |
 | `docs/agents/how-it-works.md` | this file | once, when adopting |
@@ -81,6 +81,7 @@ which is open, unassigned and permanently unclaimable.
 
 ```bash
 git checkout main && git pull --ff-only
+mkdir -p claims
 cat > claims/12-adc-oversampling.md <<'EOF'
 - issue: #12 — ADC oversampling for the thermistor
 - owner: @oboda  (started 2026-11-27 21:14)
@@ -90,7 +91,7 @@ EOF
 git add claims/12-adc-oversampling.md && git commit -m "claim: #12 ADC oversampling" && git push
 ```
 
-(That directory does not exist yet; the first claim creates it. See §8.)
+(`claims/` does not exist yet: `mkdir -p claims` before writing the file. See §8.)
 
 The push is the lock: a rejected push means someone claimed first — pull, read `claims/`, choose
 another task, never force. Then mirror for humans: assign yourself on the issue, link the claim file in
@@ -223,49 +224,31 @@ Two fixes that took review to find:
 Either may arrive first; neither is sufficient. After a wake, re-read the PR (comments **and** reviews),
 apply the above, and re-run the watcher for the gate still missing.
 
-### The merge, with the check that actually binds
+### The merge
 
-```bash
-sha=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
-[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha too short"; exit 1; }
-case "$sha" in "$verdict_sha"*) ;; *) echo "verdict void"; exit 1 ;; esac
-if [ -n "${approval_sha:-}" ]; then                       # one-way doors only
-  [ ${#approval_sha} -ge 7 ] || { echo "approval sha too short"; exit 1; }
-  case "$sha" in "$approval_sha"*) ;; *) echo "approval void"; exit 1 ;; esac
-fi
-gh pr merge <n> --repo <owner/repo> --squash --delete-branch --match-head-commit "$sha"
-```
+**Do exactly what `skills/waiting/SKILL.md` says; do not copy a snippet from this manual.** Two earlier
+drafts of this section published a merge path that would have merged a one-way door with no approval —
+first because an empty sha matched every head, then because the guard tested whether an approval *existed*
+rather than whether the door was *one-way*. Both were caught by a reviewer running the snippet. A manual
+that restates a rule can only drift from it; the skill is the single source.
 
-An earlier draft omitted the `if [ -n … ]` guard; `case` with an empty pattern matches everything, so
-that draft merged a one-way door with no approval at all. Run your own snippet before publishing it.
+What stays true regardless of the snippet, and is worth understanding rather than copying:
 
-Why the check is written this way:
-
-- `git rev-parse HEAD` checks the local checkout; the merge acts on the **PR head**.
-- `--match-head-commit "$sha"` compares the PR head with the value you pass. It does **not** read the
-  verdict. Pass the head you just fetched and a stale `pass A` with head `B` sails through. The `case`
-  lines bind; the flag closes the gap between check and merge.
-
-`skills/waiting/SKILL.md` carries the same logic without `--delete-branch`; keep them in step or say which
-is authoritative.
+- `git rev-parse HEAD` checks the **local checkout**. The merge acts on the **PR head**. A local match with
+  a moved remote passes and merges code nobody read.
+- `--match-head-commit` compares the PR head with the value you pass; it never reads the verdict. Passing
+  it the head you just fetched proves nothing about what the reviewer saw. The `case`/prefix comparison is
+  the binding; the flag closes the gap between check and merge.
+- An **empty** value must fail, not skip. Any guard shaped `if approval exists, check it` merges the
+  no-approval case.
 
 ### When the merge is refused as "not mergeable"
 
-`gh pr merge` immediately after `gh pr create` can fail because GitHub has not computed mergeability. Poll:
-
-```bash
-for i in 1 2 3 4 5 6; do
-  s=$(gh pr view <n> --repo <owner/repo> --json mergeable --jq .mergeable)
-  [ "$s" = "MERGEABLE" ] && gh pr merge <n> --repo <owner/repo> --squash --delete-branch && break
-  sleep 4
-done
-```
-
-This loop is not in `skills/waiting` today, and "fails silently" is an observation from practice rather
-than something a test demonstrates. Verify by checking `git log` on `main` after every merge.
-
-
----
+`gh pr merge` immediately after `gh pr create` can fail because GitHub has not computed mergeability yet.
+A poll of `gh pr view --json mergeable` fixes it, but treat such a loop as a **probe only**: it must not
+carry the merge. Poll until `MERGEABLE`, then run the full sequence from `skills/waiting` — otherwise the
+merge happens with no gate check and no `--match-head-commit`. Verify afterwards with `git log` on `main`;
+a merge that did not happen looks exactly like a quiet one.
 
 ## 6. Skills as a system
 
@@ -331,62 +314,60 @@ both people are around.
 
 ## 8. Documents and evidence
 
-### The rule, and what exists
+### Where each convention comes from, and whether it exists
 
-| Rule says | Exists today |
-|---|---|
-| `docs/adr/NNNN-title.en.md` + `.tr.md`, append-only | no `docs/adr/` directory, zero ADRs |
-| `docs/notes/**` paired EN/TR | no `docs/notes/` |
-| `docs/bench/YYYY-MM-DD.md`, append-only, English | no `docs/bench/` |
-| `claims/<issue>-<slug>.md` | no `claims/` |
-| `GLOSSARY.md`, one term per line | no `GLOSSARY.md` |
-| paired = `docs/adr/*.md`, `docs/notes/**`, new explanatory docs in `docs/` | `AGENTS.md` § Documents |
+| Convention | Stated in | Exists today |
+|---|---|---|
+| `claims/<issue>-<slug>.md`, four lines, pushed to main | `AGENTS.md` § Claims | no `claims/` directory |
+| paired `X.en.md` + `X.tr.md` for documents a person acts on | `AGENTS.md` § Documents, including `except docs/agents/**` | rule only; nothing paired yet |
+| ADRs | `AGENTS.md` § Documents pairs `docs/adr/*.md`; `skills/domain-modeling` requires three conditions — hard to reverse, surprising without context, a real trade-off — and points at `ADR-FORMAT.md` | no `docs/adr/`; `ADR-FORMAT.md` does not exist; `docs/agents/tracker.md:72` names an older `NNNN-title.md` shape, which therefore has no live specification |
+| bench logs | `skills/pr:179` — "a bench-log line in `docs/bench/` or a capture" | no `docs/bench/`; no file defines a log format |
+| glossary | `skills/domain-modeling` points at `GLOSSARY-FORMAT.md` | no `GLOSSARY.md`; `GLOSSARY-FORMAT.md` does not exist |
 
-Every one of those is a convention with no file behind it yet. The directories are created by the first
-PR that needs them, and each carries a README stating its format. Until then, treat every path in that
-table as a promise, not a fact.
+Everything in the right-hand column is a convention with no file behind it. The directories are created by
+the first commit that needs them — `claims/` by a claim commit on `main`, the rest by the first PR that
+writes into them — and until then every path above is a promise, not a fact. An earlier draft of this
+manual described several of them as existing, with formats nobody had written down; a reviewer found it by
+running `ls`.
 
 **EN/TR in practice.** Paired documents are written in the same commit, neither is a translation of the
 other, English wins a disagreement. English-only by rule: `README.md`, `AGENTS.md`, `skills/**`,
-`docs/agents/**`, `docs/bench/**`, and every graded submission. The exemption for scaffolding READMEs is
-**not** in `AGENTS.md` today (proposed in #28, deferred by #30), so the two lists do not quite agree; this
-file is English-only under the `docs/agents/**` reading, which was the one-line change in the same PR that
-added it.
+`docs/agents/**`, `docs/bench/**`, and every graded submission.
 
 **Evidence.** Firmware: a bench-log line, serial capture, logic-analyser trace or scope shot. Hardware: a
-photo or a measurement with the instrument named. A process change: the failing case, run. The strict rule
-"if it is not in a bench log it did not run" appears in a bench README that was never merged; `skills/pr`
-accepts a bench-log line **or** a capture, and that is the rule in force.
+photo or a measurement with the instrument named. A process change: the failing case, run. `skills/pr`
+accepts a bench-log line **or** a capture; a stricter "if it is not in a bench log it did not run" rule was
+proposed in a README that was never merged, and is not in force.
 
-**ADRs** are written when a decision is expensive to reverse, numbered, never renumbered, append-only; to
-change a decision write a new ADR and mark the old `superseded by NNNN`. `docs/agents/tracker.md:72` still
-names an older ADR shape — a known stale line, flagged in review and not yet fixed.
+**ADRs** are worth writing when a decision is hard to reverse, surprising without context, or a real
+trade-off — `skills/domain-modeling`'s three conditions. The numbered, append-only, `superseded by NNNN`
+shape is intended but has no live format file; until one exists, record the decision in the ADR's prose and
+say what supersedes what.
 
-**Glossary** exists so two agents do not invent two words for one thing. It does not exist yet, and four
-words already carry two meanings each ("door", "claim", "plan", "verdict").
-
----
+**Glossary** exists so two agents do not invent two words for one thing. Neither the file nor its format
+exists yet, and four words already carry two meanings each ("door", "claim", "plan", "verdict") — which is
+the argument for creating it before the project starts, not after.
 
 ## 9. Planning
 
 **What wayfinder produced.** One plan issue (`#6`, `work:plan`) with **ten** native sub-issues (#7–#18), and
-**two** blocking edges, both into #7 (from #9 and #14), one of which was later removed; the others carry no
-edges. Eight of the ten closures produced a line in the plan's "Decisions so far" (#7, #10, #15, #11, #13,
-#12, #14, #18); #8 and #18 have resolution comments but #8 was never added as a line. Counts matter here
-because the first draft of this section got every one of them wrong.
+**two** blocking edges: `#14 → #7` and `#7 → #15`. The other eight tickets carry no dependency edge, so
+"blocking edges between the tickets" was an overstatement in an earlier draft.
+
+Eight of the ten closures produced a line in the plan's "Decisions so far" — #7, #10, #15, #11, #13, #12,
+#14 and #9. #8 and #18 have resolution comments but no line, so the plan under-records itself by two.
+Ten tickets, ten closures, eight lines: the arithmetic is worth checking against the issue list rather than
+remembering it, which is how three drafts of this section got it wrong.
 
 **Why it is too heavy.** The plan is for work whose route is genuinely unclear. This route was not
-unclear — it was long. Wayfinder turned "write a process" into ten decision tickets, each needing its own
-PR with review and approval; the process work then cost more than the process saves. What it actually
-bought is a numbered list of decisions with links, which a single `docs/plan.md` would have given free.
+unclear — it was long. Wayfinder turned "write a process" into ten decision tickets, each with a resolution
+comment, and many with their own PR, review and approval. What it actually bought is a numbered list of
+decisions with links, which a single `docs/plan.md` would have given free.
 
 **What to use instead** for a semester with a demo date: `docs/plan.md`, one screen — milestones with
 dates, and under each the issues that must close for it. Issues only for work that crosses a session
 boundary. A decision that needs a conversation gets a `work:grilling` ticket, because that distinction —
 decision versus task — is the one thing wayfinder got exactly right.
-
-
----
 
 ## 10. What I would build again
 
