@@ -73,13 +73,26 @@ An unbound verdict or approval describes code that may no longer exist.
   the merge to that head:
 
 ```bash
-verdict_sha=<the sha in "REVIEW: pass <sha>">
+door=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
+       | sed -n 's/^\*\*Door:\*\* *//p' | head -1)
 head=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
-[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha is too short to bind: $verdict_sha"; exit 1; }
+
+verdict_sha=<the sha in "REVIEW: pass <sha>">
+[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha too short"; exit 1; }
 case "$head" in
   "$verdict_sha"*) ;;
-  *) echo "verdict is for $verdict_sha, head is $head — the verdict is void, ask again"; exit 1 ;;
+  *) echo "verdict is for $verdict_sha, head is $head — void, ask again"; exit 1 ;;
 esac
+
+if [ "$door" = "one-way" ]; then
+  approval_sha=<the sha in "APPROVED <sha>">
+  [ ${#approval_sha} -ge 7 ] || { echo "one-way door with no approval naming a commit"; exit 1; }
+  case "$head" in
+    "$approval_sha"*) ;;
+    *) echo "approval is for $approval_sha, head is $head — void, ask again"; exit 1 ;;
+  esac
+fi
+
 gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$head"
 ```
 
