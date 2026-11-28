@@ -1,7 +1,7 @@
 # How this workflow actually works
 
-A manual for a team adopting this repo's process. Written against `main` at `ef9721b`; every factual
-claim below was checked against the repository at that commit unless it is marked otherwise.
+A manual for a team adopting this repo's process. Written against `main` at `ef9721b`; the two rule lines it adds are marked, and every other factual claim
+was checked at that commit unless it is marked otherwise.
 
 **Read this first: the repo is younger than the rules suggest.** Several conventions described here are
 defined in `AGENTS.md` and do not yet exist as files — `claims/`, `docs/adr/`, `docs/notes/`,
@@ -32,9 +32,8 @@ short enough to read whole.
 ## 2. AGENTS.md as a router
 
 The rule inside the file: **if a rule needs more than two lines it belongs in a skill.** Its first
-attempt at the waiting rule broke that — 33 lines inline. A reviewer noted it as one of six smaller
-findings in #29 (that review called the length "Author's call, not a merge blocker"), the PR was
-withdrawn for larger reasons, and the rewrite put the rule in `skills/waiting/SKILL.md` with a one-line
+attempt at the waiting rule broke that — 33 lines inline. A reviewer noted it as item six of that review's eight
+non-blocking findings (calling the length "Author's call, not a merge blocker"), the PR was withdrawn for larger reasons, and the rewrite put the rule in `skills/waiting/SKILL.md` with a one-line
 pointer. The rule did not block anything on its own; it was the reason the rewrite took the shape it did.
 
 Three destinations:
@@ -145,8 +144,8 @@ and end the turn. See §5 for the exit codes, the two gates, and the merge.
 ### Spawn
 
 One mechanism in this session: `rlm.spawn(brief, name="reviewer-<n>")` — a subagent, fresh context window,
-same model as the parent. Where subagents do not exist: a new session (`prime-agent send <session-id>`) or
-a fresh run in the same checkout. **The property is fresh context, not the mechanism.**
+same model as the parent. Where subagents do not exist: an existing session messaged with `prime-agent send <session-id> "<brief>"`, or
+a fresh `prime-agent` run in the same checkout — `send` messages a session, it does not start one. **The property is fresh context, not the mechanism.**
 
 It runs in the same checkout, `gh` authenticated, and is told it is read-only: it may read anything, run
 `git diff`, `git log`, `gh pr view`, `gh pr diff`, and post **one** comment; it may not edit, commit, push,

@@ -127,15 +127,20 @@ no `--match-head-commit`.
 
 ## After the merge
 
-A merge that did not happen looks exactly like a quiet one. Confirm it:
+A merge that did not happen looks exactly like a quiet one. Ask the PR, not the log — a later commit makes
+`git log` look wrong in both directions:
 
 ```bash
-git checkout main && git pull --ff-only
-git log --oneline -1
+gh pr view <n> --repo <owner/repo> --json state,mergedAt --jq '"\\(.state) \\(.mergedAt)"'
 ```
 
-The squash commit should be there. If it is not, the merge was refused — most often "not mergeable" — and
-the PR is still open.
+`MERGED` with a timestamp means it happened. `OPEN` means it did not — most often because the first attempt
+was refused as "not mergeable" — and the sequence above has to be run again.
+
+**Editing the `Door:` line after a pass voids that pass.** The door is read from the pull request body, which
+nobody binds to the head the verdict names, so a change from `one-way` to `two-way` removes the approval
+branch while the verdict still matches. Treat the door call as part of what the reviewer approved, and if it
+changes, ask for a fresh verdict.
 
 ## If a gate never arrives
 
