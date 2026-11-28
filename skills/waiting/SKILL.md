@@ -74,7 +74,7 @@ An unbound verdict or approval describes code that may no longer exist.
 
 ```bash
 door=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
-       | sed -n 's/^[*-]\{0,1\} *\*\*Door:\*\* *//p' | head -1 | tr -d '`' | awk '{print $1}')
+       | sed -n 's/^[*-]\{0,1\} *\*\*Door:\*\* *//p' | head -1 | tr -d '`' | tr 'A-Z' 'a-z' | awk '{print $1}' | sed 's/[^a-z-].*$//')
 case "$door" in
   one-way|two-way) ;;
   *) echo "door not declared or unparseable: '$door'"; exit 1 ;;
