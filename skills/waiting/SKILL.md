@@ -92,6 +92,22 @@ the `case` line would accept a stale verdict entirely.
 If either gate names a different commit, it is void: ask again. A squash merge produces a new commit;
 the gates bind the branch head that was merged, not the squash sha.
 
+## If the merge is refused as "not mergeable"
+
+GitHub may not have computed mergeability in the seconds after a PR is created, so the first merge attempt
+can be refused. Wait for it, without carrying the merge:
+
+```bash
+for i in 1 2 3 4 5 6; do
+  s=$(gh pr view <n> --repo <owner/repo> --json mergeable --jq .mergeable)
+  [ "$s" = "MERGEABLE" ] && { echo mergeable; break; }
+  sleep 4
+done
+```
+
+Then run the merge sequence above. A loop that carries the merge itself would merge with no gate check and
+no `--match-head-commit`.
+
 ## If a gate never arrives
 
 Say so on the PR and stop. Do not merge on "seems fine", do not paraphrase an approval from earlier in

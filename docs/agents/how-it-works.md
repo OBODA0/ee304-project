@@ -244,13 +244,14 @@ What stays true regardless of the snippet, and is worth understanding rather tha
 
 ### When the merge is refused as "not mergeable"
 
-`gh pr merge` immediately after `gh pr create` can fail because GitHub has not computed mergeability yet.
-A poll of `gh pr view --json mergeable` fixes it, but treat such a loop as a **probe only**: it must not
-carry the merge. Poll until `MERGEABLE`, then run the full sequence from `skills/waiting` — otherwise the
-merge happens with no gate check and no `--match-head-commit`.
+Two facts, and the pointer:
 
-One warning, not a step: a merge that did not happen looks exactly like a quiet one, so if you did not see
-the merge succeed, check `git log` on `main` yourself.
+- GitHub may not have computed mergeability in the seconds after a PR is created, so the first merge
+  attempt can be refused.
+- A merge that did not happen looks exactly like a quiet one.
+
+Both are handled in `skills/waiting/SKILL.md` — the probe for the first, so the merge sequence is not run
+into a refusal, and the post-merge check for the second.
 
 ## 6. Skills as a system
 
