@@ -52,6 +52,8 @@ gh issue close <n> --repo "$R"
 ```bash
 R="OBODA0/ee304-project"
 for n in $(gh issue list --repo "$R" --state open --json number --jq '.[].number'); do
+  labels=$(gh issue view "$n" --repo "$R" --json labels --jq '[.labels[].name] | join(",")')
+  case "$labels" in *work:plan*) continue ;; esac
   open_blockers=$(gh api "repos/$R/issues/$n/dependencies/blocked_by" \
       --jq '[.[] | select(.state=="open")] | length')
   assignees=$(gh issue view "$n" --repo "$R" --json assignees --jq '.assignees | length')

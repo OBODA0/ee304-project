@@ -103,9 +103,10 @@ A document a person has to read and act on exists twice — `X.en.md` and `X.tr.
 written or edited in the same commit. Neither is a translation of the other: they are two versions
 of one decision, both sources of truth. If they ever disagree, the English one wins.
 
-**Paired:** `docs/adr/*.md`, `docs/notes/**`, and any new explanatory document added to `docs/`.
+**Paired:** `docs/adr/*.md`, `docs/notes/**`, and any new explanatory document added to `docs/` —
+except `docs/agents/**`, which is operations documentation for agents.
 
-**Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/tracker.md`,
+**Single, English only:** `README.md`, `AGENTS.md`, `skills/**`, `docs/agents/**` (agent operations),
 `docs/bench/**` (raw evidence, not prose), and every submission — proposal, report, slides — because
 they are marked in English.
 

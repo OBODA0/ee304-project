@@ -73,13 +73,35 @@ An unbound verdict or approval describes code that may no longer exist.
   the merge to that head:
 
 ```bash
-verdict_sha=<the sha in "REVIEW: pass <sha>">
+section=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
+          | awk '/^## Merge Danger/{f=1;next} /^## /{f=0} f')
+n=$(printf '%s\n' "$section" | grep -cE '^[[:space:]]*[-*]?[[:space:]]*\*\*Door:\*\*')
+[ "$n" = "1" ] || { echo "expected exactly one Door: line under ## Merge Danger, found $n"; exit 1; }
+door=$(printf '%s\n' "$section" \
+       | sed -n 's/^[[:space:]]*[-*]\{0,1\}[[:space:]]*\*\*Door:\*\*[[:space:]]*//p' \
+       | tr -d '`' | tr 'A-Z' 'a-z' | awk '{print $1}' | sed 's/[^a-z-].*$//')
+case "$door" in
+  one-way|two-way) ;;
+  *) echo "door unparseable: '$door'"; exit 1 ;;
+esac
 head=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
-[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha is too short to bind: $verdict_sha"; exit 1; }
+
+verdict_sha=<the sha in "REVIEW: pass <sha>">
+[ ${#verdict_sha} -ge 7 ] || { echo "verdict sha too short"; exit 1; }
 case "$head" in
   "$verdict_sha"*) ;;
-  *) echo "verdict is for $verdict_sha, head is $head — the verdict is void, ask again"; exit 1 ;;
+  *) echo "verdict is for $verdict_sha, head is $head — void, ask again"; exit 1 ;;
 esac
+
+if [ "$door" = "one-way" ]; then
+  approval_sha=<the sha in "APPROVED <sha>">
+  [ ${#approval_sha} -ge 7 ] || { echo "one-way door with no approval naming a commit"; exit 1; }
+  case "$head" in
+    "$approval_sha"*) ;;
+    *) echo "approval is for $approval_sha, head is $head — void, ask again"; exit 1 ;;
+  esac
+fi
+
 gh pr merge <n> --repo <owner/repo> --squash --match-head-commit "$head"
 ```
 
@@ -91,6 +113,42 @@ the `case` line would accept a stale verdict entirely.
 
 If either gate names a different commit, it is void: ask again. A squash merge produces a new commit;
 the gates bind the branch head that was merged, not the squash sha.
+
+## If the merge is refused as "not mergeable"
+
+GitHub may not have computed mergeability in the seconds after a PR is created, so the first merge attempt
+can be refused. Wait for it, without carrying the merge:
+
+```bash
+ok=0
+for i in 1 2 3 4 5 6; do
+  s=$(gh pr view <n> --repo <owner/repo> --json mergeable --jq .mergeable)
+  [ "$s" = "MERGEABLE" ] && { ok=1; break; }
+  [ "$s" = "CONFLICTING" ] && { echo "PR has conflicts; resolve before merging"; exit 1; }
+  sleep 4
+done
+[ "$ok" = 1 ] || { echo "still not MERGEABLE after six checks"; exit 1; }
+```
+
+Then run the merge sequence above. A loop that carries the merge itself would merge with no gate check and
+no `--match-head-commit`.
+
+## After the merge
+
+A merge that did not happen looks exactly like a quiet one. Ask the PR, not the log — a later commit makes
+`git log` look wrong in both directions:
+
+```bash
+gh pr view <n> --repo <owner/repo> --json state,mergedAt --jq '"\(.state) \(.mergedAt)"'
+```
+
+`MERGED` with a timestamp means it happened. `OPEN` means it did not — most often because the first attempt
+was refused as "not mergeable" — and the sequence above has to be run again.
+
+**Editing the `Door:` line after a pass voids that pass.** The door is read from the pull request body, which
+nobody binds to the head the verdict names, so a change from `one-way` to `two-way` removes the approval
+branch while the verdict still matches. Treat the door call as part of what the reviewer approved, and if it
+changes, ask for a fresh verdict.
 
 ## If a gate never arrives
 
