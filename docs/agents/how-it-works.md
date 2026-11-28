@@ -15,13 +15,13 @@ directory because a rule mentions it.
 | Path | What it is for | Read |
 |---|---|---|
 | `AGENTS.md` | Rules and router: non-negotiables, the loop, claims, doors, review, documents, skill table | every session, first |
-| `docs/agents/tracker.md` | GitHub operations: labels, sub-issues, dependencies, the frontier query, board ids | when touching issues or the board |
+| `docs/agents/tracker.md` | GitHub operations: labels, sub-issues, dependencies, the frontier query, board ids. Its opening still says there is no Projects board, which §7 contradicts — an unreconciled pair | when touching issues or the board |
 | `skills/` (16 skills + README) | Procedures as plain markdown, reached from the router | when the router names one |
 | `scripts/watch-pr.sh` | Polls one PR and exits when a verdict or approval arrives; the exit wakes the agent | after opening a PR |
 | `.github/` | PR template (door, evidence, claim, checks) and the issue form | every PR, every task |
 | `docs/agents/how-it-works.md` | this file | once, when adopting |
 | `firmware/`, `hardware/` | sources and pin map/wiring | when changing code or wiring |
-| `claims/`, `docs/adr/`, `docs/notes/`, `docs/bench/` | **defined, not yet created** — see §8 | once the first PR that needs them lands |
+| `claims/`, `docs/adr/`, `docs/notes/`, `docs/bench/` | **defined, not yet created** — see §8 | `claims/` by the first claim commit on `main`; the rest by the first PR that writes into them |
 
 Only `AGENTS.md` is read every session. Everything else is reached *from* it, which is why it must stay
 short enough to read whole.
@@ -123,9 +123,9 @@ The body follows `.github/pull_request_template.md`: Summary (the smallest view)
 after, or a bench-log line), Merge Danger (`Door:`, `Blast Radius:`), Checks (issue, claim file, files,
 review verdict, build, paired documents, what could not be verified).
 
-**Known gap:** the template's `Issue: #` links an issue without closing it, and `AGENTS.md` step 8 says
-"the merge closes the issue". Both statements cannot be true. Today the issue is closed by hand; the fix
-is `Closes #<n>` in the body, queued as a PR.
+**Known gap:** the template's `Issue: #` links an issue without closing it, while `AGENTS.md` step 8 says
+"the merge closes the issue". Both cannot be true. Today the issue is closed by hand, and `Closes #<n>` in
+the body is the fix — it needs a PR of its own; none is open.
 
 ### 3.5 Review, wait, merge
 
@@ -191,8 +191,8 @@ it says what it did, including "I read this and did not run it".
 
 A finding that mattered (#30, paraphrased): *the loop can merge a `REVIEW: block` — 'after the wake' lets
 one cleared gate merge when the other already held, and nothing requires the verdict to be a pass.* It
-names the line, the scenario and the consequence. A nit from the same PR: *"'passing the verdict's own sha
-would bind nothing' is true of an abbreviated sha; a full one would bind"* — two lines, no block.
+names the line, the scenario and the consequence. A nit from the same PR (paraphrased): *"'passing the verdict's own sha would bind nothing' is true only of
+an abbreviated sha; a full one would bind"* — two lines, no block.
 
 
 ---
@@ -221,8 +221,8 @@ Two fixes that took review to find:
 1. `REVIEW: pass <sha>` for the commit being merged. **A block is terminal**, whatever else arrived.
 2. On a one-way door only, a human approval naming the same commit.
 
-Either may arrive first; neither is sufficient. After a wake, re-read the PR (comments **and** reviews),
-apply the above, and re-run the watcher for the gate still missing.
+Either may arrive first; neither is sufficient. What to do after a wake is `skills/waiting/SKILL.md`'s
+"After the wake" list, including its rule that a block ends the attempt.
 
 ### The merge
 
@@ -247,8 +247,10 @@ What stays true regardless of the snippet, and is worth understanding rather tha
 `gh pr merge` immediately after `gh pr create` can fail because GitHub has not computed mergeability yet.
 A poll of `gh pr view --json mergeable` fixes it, but treat such a loop as a **probe only**: it must not
 carry the merge. Poll until `MERGEABLE`, then run the full sequence from `skills/waiting` — otherwise the
-merge happens with no gate check and no `--match-head-commit`. Verify afterwards with `git log` on `main`;
-a merge that did not happen looks exactly like a quiet one.
+merge happens with no gate check and no `--match-head-commit`.
+
+One warning, not a step: a merge that did not happen looks exactly like a quiet one, so if you did not see
+the merge succeed, check `git log` on `main` yourself.
 
 ## 6. Skills as a system
 
@@ -278,8 +280,8 @@ situations to files.
 only thing between a rule and a merge; `grilling` is how decisions stop being re-litigated.
 
 **Adding:** only when a task has already repeated without it — that sentence is in `AGENTS.md` and
-`skills/README.md`. `waiting` is the exception, and it earned it by being written from four failures
-rather than from an idea.
+`skills/README.md`. `waiting` looks like an exception and is not: it was written after the rule had already
+failed four times in review, which is exactly the trigger this sentence names.
 
 **Changing or deleting:** `skills/**` is a one-way door — agent review plus human approval — and the same
 PR updates the router row and `skills/README.md`.
@@ -320,7 +322,7 @@ both people are around.
 |---|---|---|
 | `claims/<issue>-<slug>.md`, four lines, pushed to main | `AGENTS.md` § Claims | no `claims/` directory |
 | paired `X.en.md` + `X.tr.md` for documents a person acts on | `AGENTS.md` § Documents, including `except docs/agents/**` | rule only; nothing paired yet |
-| ADRs | `AGENTS.md` § Documents pairs `docs/adr/*.md`; `skills/domain-modeling` requires three conditions — hard to reverse, surprising without context, a real trade-off — and points at `ADR-FORMAT.md` | no `docs/adr/`; `ADR-FORMAT.md` does not exist; `docs/agents/tracker.md:72` names an older `NNNN-title.md` shape, which therefore has no live specification |
+| ADRs | `AGENTS.md` § Documents pairs `docs/adr/*.md`; `skills/domain-modeling` requires three conditions — hard to reverse, surprising without context, a real trade-off — and points at `ADR-FORMAT.md` | no `docs/adr/`; `ADR-FORMAT.md` does not exist; `docs/agents/tracker.md:72` names `NNNN-title.md`, the only shape any file states; the richer one has no live specification |
 | bench logs | `skills/pr:179` — "a bench-log line in `docs/bench/` or a capture" | no `docs/bench/`; no file defines a log format |
 | glossary | `skills/domain-modeling` points at `GLOSSARY-FORMAT.md` | no `GLOSSARY.md`; `GLOSSARY-FORMAT.md` does not exist |
 
@@ -339,20 +341,19 @@ photo or a measurement with the instrument named. A process change: the failing 
 accepts a bench-log line **or** a capture; a stricter "if it is not in a bench log it did not run" rule was
 proposed in a README that was never merged, and is not in force.
 
-**ADRs** are worth writing when a decision is hard to reverse, surprising without context, or a real
-trade-off — `skills/domain-modeling`'s three conditions. The numbered, append-only, `superseded by NNNN`
+**ADRs** are worth writing only when all three of `skills/domain-modeling`'s conditions hold: hard to
+reverse, surprising without context, and a real trade-off. The numbered, append-only, `superseded by NNNN`
 shape is intended but has no live format file; until one exists, record the decision in the ADR's prose and
 say what supersedes what.
 
-**Glossary** exists so two agents do not invent two words for one thing. Neither the file nor its format
-exists yet, and four words already carry two meanings each ("door", "claim", "plan", "verdict") — which is
-the argument for creating it before the project starts, not after.
+**Glossary** exists so two agents do not invent two words for one thing. Neither the file nor its format exists yet. Creating it before the project starts is cheaper than
+discovering, mid-project, that two agents use "door" or "claim" to mean different things.
 
 ## 9. Planning
 
-**What wayfinder produced.** One plan issue (`#6`, `work:plan`) with **ten** native sub-issues (#7–#18), and
-**two** blocking edges: `#14 → #7` and `#7 → #15`. The other eight tickets carry no dependency edge, so
-"blocking edges between the tickets" was an overstatement in an earlier draft.
+**What wayfinder produced.** One plan issue (`#6`, `work:plan`) with **ten** native sub-issues (#7–#15 and #18), and
+**two** blocking edges: `#14 → #7` and `#7 → #15`. The other seven tickets carry no dependency edge, so "blocking edges between the tickets" was an
+overstatement in an earlier draft.
 
 Eight of the ten closures produced a line in the plan's "Decisions so far" — #7, #10, #15, #11, #13, #12,
 #14 and #9. #8 and #18 have resolution comments but no line, so the plan under-records itself by two.
@@ -384,7 +385,7 @@ decision versus task — is the one thing wayfinder got exactly right.
 6. Docs: bench logs from the first hardware session; ADRs from the first expensive-to-reverse decision;
    EN/TR only if a teammate actually reads Turkish.
 
-**Never, in this shape:** sixteen skills up front (half are still unused); wayfinder for a route you can
+**Never, in this shape:** sixteen skills up front — a judgment from use, not a measurement; wayfinder for a route you can
 already see; a bilingual rule before there is a person who needs it; and a document that claims a setting
 nobody checked — our plan's Notes say `main` is protected against force-push and deletion, and
 `gh api repos/OBODA0/ee304-project/branches/main/protection` returns 404 today. The repo is two days old,
