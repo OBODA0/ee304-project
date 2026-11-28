@@ -73,11 +73,16 @@ An unbound verdict or approval describes code that may no longer exist.
   the merge to that head:
 
 ```bash
-door=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
-       | sed -n 's/^[*-]\{0,1\} *\*\*Door:\*\* *//p' | head -1 | tr -d '`' | tr 'A-Z' 'a-z' | awk '{print $1}' | sed 's/[^a-z-].*$//')
+section=$(gh pr view <n> --repo <owner/repo> --json body --jq .body \
+          | awk '/^## Merge Danger/{f=1;next} /^## /{f=0} f')
+n=$(printf '%s\n' "$section" | grep -cE '^[[:space:]]*[-*]?[[:space:]]*\*\*Door:\*\*')
+[ "$n" = "1" ] || { echo "expected exactly one Door: line under ## Merge Danger, found $n"; exit 1; }
+door=$(printf '%s\n' "$section" \
+       | sed -n 's/^[[:space:]]*[-*]\{0,1\}[[:space:]]*\*\*Door:\*\*[[:space:]]*//p' \
+       | tr -d '`' | tr 'A-Z' 'a-z' | awk '{print $1}' | sed 's/[^a-z-].*$//')
 case "$door" in
   one-way|two-way) ;;
-  *) echo "door not declared or unparseable: '$door'"; exit 1 ;;
+  *) echo "door unparseable: '$door'"; exit 1 ;;
 esac
 head=$(gh pr view <n> --repo <owner/repo> --json headRefOid --jq .headRefOid)
 
@@ -115,11 +120,14 @@ GitHub may not have computed mergeability in the seconds after a PR is created, 
 can be refused. Wait for it, without carrying the merge:
 
 ```bash
+ok=0
 for i in 1 2 3 4 5 6; do
   s=$(gh pr view <n> --repo <owner/repo> --json mergeable --jq .mergeable)
-  [ "$s" = "MERGEABLE" ] && { echo mergeable; break; }
+  [ "$s" = "MERGEABLE" ] && { ok=1; break; }
+  [ "$s" = "CONFLICTING" ] && { echo "PR has conflicts; resolve before merging"; exit 1; }
   sleep 4
 done
+[ "$ok" = 1 ] || { echo "still not MERGEABLE after six checks"; exit 1; }
 ```
 
 Then run the merge sequence above. A loop that carries the merge itself would merge with no gate check and
