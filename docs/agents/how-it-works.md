@@ -1,7 +1,7 @@
 # How this workflow actually works
 
-A manual for a team adopting this repo's process. Written against `main` at `ef9721b`; the two rule lines it adds are marked, and every other factual claim
-was checked at that commit unless it is marked otherwise.
+A manual for a team adopting this repo's process. Written against `main` at `ef9721b`. Every factual claim was checked at that commit, except the two rule
+lines this PR adds — they are new, and `AGENTS.md` does not mark them as such.
 
 **Read this first: the repo is younger than the rules suggest.** Several conventions described here are
 defined in `AGENTS.md` and do not yet exist as files — `claims/`, `docs/adr/`, `docs/notes/`,
@@ -32,7 +32,7 @@ short enough to read whole.
 ## 2. AGENTS.md as a router
 
 The rule inside the file: **if a rule needs more than two lines it belongs in a skill.** Its first
-attempt at the waiting rule broke that — 33 lines inline. A reviewer noted it as item six of that review's eight
+attempt at the waiting rule broke that — 33 lines inline. A reviewer noted it as item six of #29's eight
 non-blocking findings (calling the length "Author's call, not a merge blocker"), the PR was withdrawn for larger reasons, and the rewrite put the rule in `skills/waiting/SKILL.md` with a one-line
 pointer. The rule did not block anything on its own; it was the reason the rewrite took the shape it did.
 
@@ -58,19 +58,9 @@ Both ways to draw it wrong are visible in this repo's first two days:
 
 ### 3.1 Choose what to work on — the frontier
 
-```bash
-R="OBODA0/ee304-project"
-for n in $(gh issue list --repo "$R" --state open --json number --jq '.[].number'); do
-  labels=$(gh issue view "$n" --repo "$R" --json labels --jq '[.labels[].name] | join(",")')
-  case "$labels" in *work:plan*) continue ;; esac          # the plan is not claimable
-  open_blockers=$(gh api "repos/$R/issues/$n/dependencies/blocked_by" \
-      --jq '[.[] | select(.state=="open")] | length')
-  assignees=$(gh issue view "$n" --repo "$R" --json assignees --jq '.assignees | length')
-  if [ "$open_blockers" = "0" ] && [ "$assignees" = "0" ]; then
-    echo "$n — $(gh issue view "$n" --repo "$R" --json title --jq .title)"
-  fi
-done
-```
+The query lives in `docs/agents/tracker.md` under "Wayfinding operations": open issues, not the plan,
+no open blockers, nobody assigned. Run it there — this manual copied it once, and both copies had to be
+patched in the same commit when it was wrong.
 
 Run against this repo today it returns **nothing**: the plan's ten tickets are all closed. That is the
 honest reading of a finished plan, not a bug — but it is why the loop must also exclude `work:plan`,
@@ -261,7 +251,7 @@ situations to files.
 |---|---|---|
 | `waiting` | after opening a PR; any merge blocked on a person | written here from repeated review failures — the only rule with no upstream original |
 | `pr` | writing a PR body | defines the artefact every other rule reads |
-| `grilling` | a decision needs sharpening | one question at a time, with options and a recommendation |
+| `grilling` | a decision needs sharpening | questions a decision until the options and the trade-off are explicit |
 | `change-scope` | a diff grew a second purpose | #25 and #28 were split because of it; #29 was closed for other reasons |
 | `verify-can-fail` | a check or measurement is new | a check never seen fail proves nothing |
 | `principle-explain-the-number` | reporting a measurement | forces "what limits this number" before the report |
@@ -283,8 +273,8 @@ only thing between a rule and a merge; `grilling` is how decisions stop being re
 `skills/README.md`. `waiting` looks like an exception and is not: it was written after the rule had already
 failed four times in review, which is exactly the trigger this sentence names.
 
-**Changing or deleting:** `skills/**` is a one-way door — agent review plus human approval — and the same
-PR updates the router row and `skills/README.md`.
+**Changing or deleting:** `skills/**` is a one-way door — agent review plus human approval. In practice the
+same PR also updates the router row and `skills/README.md`; nothing enforces that, and it has been missed.
 
 **`skills/README.md`** records where each came from and what the port changed. Read a skill's own
 frontmatter when provenance matters: `pr` carries credits to `show-me` by Dex Horthy / Humanlayer, and at
@@ -322,7 +312,7 @@ both people are around.
 |---|---|---|
 | `claims/<issue>-<slug>.md`, four lines, pushed to main | `AGENTS.md` § Claims | no `claims/` directory |
 | paired `X.en.md` + `X.tr.md` for documents a person acts on | `AGENTS.md` § Documents, including `except docs/agents/**` | rule only; nothing paired yet |
-| ADRs | `AGENTS.md` § Documents pairs `docs/adr/*.md`; `skills/domain-modeling` requires three conditions — hard to reverse, surprising without context, a real trade-off — and points at `ADR-FORMAT.md` | no `docs/adr/`; `ADR-FORMAT.md` does not exist; `docs/agents/tracker.md:72` names `NNNN-title.md`, the only shape any file states; the richer one has no live specification |
+| ADRs | `AGENTS.md` § Documents pairs `docs/adr/*.md`; `skills/domain-modeling` requires three conditions — hard to reverse, surprising without context, a real trade-off — and points at `ADR-FORMAT.md` | no `docs/adr/`; `ADR-FORMAT.md` does not exist; `docs/agents/tracker.md:72` (at `ef9721b`) names `NNNN-title.md`, the only shape any file states; the richer one has no live specification |
 | bench logs | `skills/pr:179` — "a bench-log line in `docs/bench/` or a capture" | no `docs/bench/`; no file defines a log format |
 | glossary | `skills/domain-modeling` points at `GLOSSARY-FORMAT.md` | no `GLOSSARY.md`; `GLOSSARY-FORMAT.md` does not exist |
 

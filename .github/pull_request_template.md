@@ -13,7 +13,7 @@
 
 ## Merge Danger
 
-**Door:** two-way
+**Door:** 
 
 <!-- One-way paths: hardware/**, the pin map file, AGENTS.md, skills/**, .github/**, money spent on a
      part, anything submitted to Canvas. If this line says one-way, do not merge without a human

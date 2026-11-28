@@ -131,7 +131,7 @@ A merge that did not happen looks exactly like a quiet one. Ask the PR, not the 
 `git log` look wrong in both directions:
 
 ```bash
-gh pr view <n> --repo <owner/repo> --json state,mergedAt --jq '"\\(.state) \\(.mergedAt)"'
+gh pr view <n> --repo <owner/repo> --json state,mergedAt --jq '"\(.state) \(.mergedAt)"'
 ```
 
 `MERGED` with a timestamp means it happened. `OPEN` means it did not — most often because the first attempt
