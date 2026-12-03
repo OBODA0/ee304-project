@@ -17,13 +17,22 @@ announcements mirrored as notes, and the lab folders handed out with the kits).
 | Flashing | ST-Link, with a test `.hex` supplied in the lab announcement | `Announcements/03 - 2026-10-09 - Labs.md` |
 | Kit | distributed to the course groups on 2026-10-08 at EE LAB F0D09; groups are two people | `Announcements/02 - 2026-10-07 - STM Dev Kits.md` |
 
-The board's pin map is already written for us: `LABs/LAB-5/common/lib/inc/board.h` puts the EasyTFT
-(ILI9341, 8-bit 8080 bus, switch SW11) on GPIOE, the resistive touch panel (SW11) on GPIOB, the
-navigation switch on PD4/PB5/PD2/PA6/PC13, the piezo buzzer on TIM1_CH4 (PE14), the LM35 on ADC
-channel 10 (PC0, switch SW14.6), the DS1820 one-wire bus on PB10, and the 24C02 EEPROM on I2C1
-(PB6/PB7, switch SW14). Some entries name the DIP switch that must be ON and some do not — the
-navigation switch, the buzzer and the one-wire bus entries name none — so read the entries, not the
-file's header. That file is where a pin map of ours starts.
+The board's pin map is already written for us: `LABs/LAB-5/common/lib/inc/board.h` maps the
+EasyTFT (ILI9341, 8-bit 8080 bus) to GPIOE, the resistive touch panel to GPIOB, the navigation switch
+to PD4/PB5/PD2/PA6/PC13, the piezo buzzer to TIM1_CH4 (PE14), the LM35 to ADC channel 10 (PC0), the
+DS1820 one-wire bus to PB10, the 24C02 EEPROM to I2C1 (PB6/PB7), a USB-UART to USART1 (PA9/PA10) and
+another to USART2 remapped (PD5/PD6), SPI3 to PC10/PC11/PC12 with a serial-flash and a microSD chip
+select, a VS1053 codec, a 128x64 GLCD that shares GPIOE with the TFT, and a potentiometer on ADC
+channel 3 (J8/J9).
+
+Most entries name the DIP switch that must be ON (SW11 for the TFT and touch, SW12 for the two
+USB-UARTs, SW13 for SPI3 and its peripherals, SW14 for the EEPROM, the serial flash and the microSD
+chip select). The navigation switch, the buzzer, the one-wire bus, the GLCD and the potentiometer
+entries name none, although the file's header claims every entry does — so read the entries, not the
+header. That file is where a pin map of ours starts.
+
+The board manual is the other reference: `Announcements/07 - 2026-10-20 - Dev Kit errors and
+datasheets.md` links it and points at page 15 for the switch configuration groups.
 
 **Not verified in this note:** flash and RAM size, how many USART/SPI/I2C the part has (read the
 F107 datasheet), whether a kit may leave the lab, and whether our payload electronics may be built on
