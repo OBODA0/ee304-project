@@ -26,8 +26,8 @@ select, a VS1053 codec, a 128x64 GLCD that shares GPIOE with the TFT, and a pote
 channel 3 (J8/J9).
 
 Most entries name the DIP switch that must be ON (SW11 for the TFT and touch, SW12 for the two
-USB-UARTs, SW13 for SPI3 and its peripherals, SW14 for the EEPROM, the serial flash and the microSD
-chip select). The navigation switch, the buzzer, the one-wire bus, the GLCD and the potentiometer
+USB-UARTs, SW13 for SPI3, its serial-flash chip select and the codec, SW14 for the EEPROM and the
+microSD chip select). The navigation switch, the buzzer, the one-wire bus, the GLCD and the potentiometer
 entries name none, although the file's header claims every entry does — so read the entries, not the
 header. That file is where a pin map of ours starts.
 

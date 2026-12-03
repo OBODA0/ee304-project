@@ -25,8 +25,8 @@ USB-UART'ı USART1'e (PA9/PA10), diğerini yeniden eşlenmiş USART2'ye (PD5/PD6
 paylaşan bir 128x64 GLCD ve ADC kanal 3'te bir potansiyometre (J8/J9) var.
 
 Satırların çoğu ON olması gereken DIP anahtarını adlandırıyor (TFT ve dokunmatik için SW11, iki
-USB-UART için SW12, SPI3 ve çevrebirimleri için SW13, EEPROM, seri flash ve microSD chip select için
-SW14). Yön tuşları, buzzer, one-wire hattı, GLCD ve potansiyometre satırları hiçbir anahtar
+USB-UART için SW12, SPI3, seri flash chip select ve kodek için SW13, EEPROM ve microSD chip select
+için SW14). Yön tuşları, buzzer, one-wire hattı, GLCD ve potansiyometre satırları hiçbir anahtar
 adlandırmıyor; dosyanın başlığı ise her satırın adlandırdığını iddia ediyor — yani başlığa değil
 satırlara bakılır. Bizim pin haritamız bu dosyadan başlar.
 
