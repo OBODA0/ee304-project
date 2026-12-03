@@ -5,7 +5,8 @@ source so a reader can check it without trusting this file. Nothing here is a de
 items are at the end.
 
 Sources live in the vault at `/mnt/vault/MAIN/02-UNI/Sem_11/EE304 Embedded Systems/` (the Canvas
-announcements mirrored as notes, and the lab folders handed out with the kits).
+announcements mirrored as notes, and the lab files published in Canvas under Files → LABs, as
+announcement 04 states).
 
 ## Platform
 
@@ -28,8 +29,7 @@ a potentiometer on ADC channel 3 (J8/J9).
 
 The navigation switch, the buzzer, the one-wire bus, the GLCD and the potentiometer entries name no
 DIP switch, although the file's header claims every entry does — so read the entries, not the
-header. That file is where a pin map of ours starts.
-
+header. 
 The board manual is the other reference: `Announcements/07 - 2026-10-20 - Dev Kit errors and
 datasheets.md` links it, mentions that it ships with the kit, and points at page 15 for the switch
 configuration groups.
@@ -44,7 +44,7 @@ the board.
 |---|---|---|
 | 2026-12-09, 23:59 | proposal due | `Announcements/21 - 2026-12-03 - Proposal Deadline.md` |
 | 2026-12-10 | midterm, during lecture hours, on computer | `Announcements/20 - 2026-12-03 - Midterm.md` |
-| not announced | final report, demo | — |
+| not in the mirrored announcements | final report, demo | — |
 
 Lab sessions are now project work sessions: `Announcements/19 - 2026-12-01 - Lab sessions for
 project.md`.

@@ -5,7 +5,8 @@ adlandırıyor; okuyan kişi bu dosyaya güvenmeden kontrol edebilir. Buradakile
 değildir; karar bekleyen maddeler sonda.
 
 Kaynaklar kasada duruyor: `/mnt/vault/MAIN/02-UNI/Sem_11/EE304 Embedded Systems/` (nota çevrilmiş
-Canvas duyuruları ve kitlerle birlikte verilen laboratuvar klasörleri).
+Canvas duyuruları ve Canvas'ta Files → LABs altında yayımlanan laboratuvar dosyaları; duyuru 04
+böyle diyor).
 
 ## Platform
 
@@ -28,7 +29,7 @@ potansiyometreyi (J8/J9) eşliyor.
 
 Yön tuşları, buzzer, one-wire hattı, GLCD ve potansiyometre satırları hiçbir DIP anahtarı
 adlandırmıyor; dosyanın başlığı ise her satırın adlandırdığını iddia ediyor — yani başlığa değil
-satırlara bakılır. Bizim pin haritamız bu dosyadan başlar.
+satırlara bakılır.
 
 Diğer başvuru kaynağı kartın kullanım kılavuzu: `Announcements/07 - 2026-10-20 - Dev Kit errors and
 datasheets.md` kılavuzun bağlantısını veriyor, kitin yanında geldiğini söylüyor ve anahtar
@@ -44,7 +45,7 @@ bu kart üzerine kurulup kurulamayacağı.
 |---|---|---|
 | 2026-12-09, 23:59 | teklif teslimi | `Announcements/21 - 2026-12-03 - Proposal Deadline.md` |
 | 2026-12-10 | ara sınav, ders saatinde, bilgisayarda | `Announcements/20 - 2026-12-03 - Midterm.md` |
-| duyurulmadı | final raporu, demo | — |
+| yansıtılan duyurularda yok | final raporu, demo | — |
 
 Laboratuvar oturumları artık proje çalışma oturumu: `Announcements/19 - 2026-12-01 - Lab sessions
 for project.md`.
