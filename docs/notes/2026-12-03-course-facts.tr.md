@@ -15,24 +15,24 @@ Canvas duyuruları ve kitlerle birlikte verilen laboratuvar klasörleri).
 | İşlemci | STM32F107VC, Cortex-M3, 72 MHz | `LABs/LAB-1/01_Led_Blinking/PRELAB.md`, satır 3 |
 | Araç zinciri | Keil µVision 5, Arm Compiler 6 | aynı satır |
 | Programlama | ST-Link, laboratuvar duyurusunda verilen bir test `.hex` dosyasıyla | `Announcements/03 - 2026-10-09 - Labs.md` |
-| Kit | 2026-10-08'de EE LAB F0D09'da ders gruplarına dağıtıldı; gruplar iki kişilik | `Announcements/02 - 2026-10-07 - STM Dev Kits.md` |
+| Kit | dağıtımı 2026-10-08'de EE LAB F0D09'da duyuruldu, gruplar iki kişilik; sonraki duyurular "kitiniz" diye söz ediyor | `Announcements/02 - 2026-10-07 - STM Dev Kits.md`, `Announcements/07 - 2026-10-20 - Dev Kit errors and datasheets.md` |
 
-`LABs/LAB-5/common/lib/inc/board.h` EasyTFT'yi (ILI9341, 8 bit 8080 veriyolu) GPIOE'ye, dirençli
-dokunmatik paneli GPIOB'ye, yön tuşlarını PD4/PB5/PD2/PA6/PC13'e, piezo buzzer'ı TIM1_CH4'e (PE14),
-LM35'i ADC kanal 10'a (PC0), DS1820 one-wire hattını PB10'a, 24C02 EEPROM'u I2C1'e (PB6/PB7), bir
-USB-UART'ı USART1'e (PA9/PA10), diğerini yeniden eşlenmiş USART2'ye (PD5/PD6), SPI3'ü PC10/PC11/PC12
-üzerinde seri flash ve microSD chip select ile eşliyor; ayrıca bir VS1053 kodek, GPIOE'yi TFT ile
-paylaşan bir 128x64 GLCD ve ADC kanal 3'te bir potansiyometre (J8/J9) var.
+Kartın pin haritası bizim için zaten yazılmış: `LABs/LAB-5/common/lib/inc/board.h` EasyTFT'yi
+(ILI9341, 8 bit 8080 veriyolu; anahtar SW11) GPIOE'ye, dirençli dokunmatik paneli (SW11) GPIOB'ye,
+yön tuşlarını PD4/PB5/PD2/PA6/PC13'e, piezo buzzer'ı TIM1_CH4'e (PE14), LM35'i ADC kanal 10'a (PC0;
+SW14.6), DS1820 one-wire hattını PB10'a, 24C02 EEPROM'u I2C1'e (PB6/PB7; SW14 EEPROM), bir USB-UART'ı
+USART1'e (PA9/PA10; SW12.1-2), diğerini yeniden eşlenmiş USART2'ye (PD5/PD6; SW12.3-4), SPI3'ü
+PC10/PC11/PC12'ye (SW13.1-3) seri flash chip select (SW13.8) ve microSD chip select (SW14.3-4) ile,
+bir VS1053 kodeği (SW13.1-7), GPIOE'yi TFT ile paylaşan bir 128x64 GLCD'yi ve ADC kanal 3'te bir
+potansiyometreyi (J8/J9) eşliyor.
 
-Satırların çoğu ON olması gereken DIP anahtarını adlandırıyor (TFT ve dokunmatik için SW11, iki
-USB-UART için SW12, SPI3, seri flash chip select ve kodek için SW13, EEPROM ve microSD chip select
-için SW14). Yön tuşları, buzzer, one-wire hattı, GLCD ve potansiyometre satırları hiçbir anahtar
+Yön tuşları, buzzer, one-wire hattı, GLCD ve potansiyometre satırları hiçbir DIP anahtarı
 adlandırmıyor; dosyanın başlığı ise her satırın adlandırdığını iddia ediyor — yani başlığa değil
 satırlara bakılır. Bizim pin haritamız bu dosyadan başlar.
 
 Diğer başvuru kaynağı kartın kullanım kılavuzu: `Announcements/07 - 2026-10-20 - Dev Kit errors and
-datasheets.md` kılavuzun bağlantısını veriyor ve anahtar yapılandırma grupları için 15. sayfayı
-gösteriyor.
+datasheets.md` kılavuzun bağlantısını veriyor, kitin yanında geldiğini söylüyor ve anahtar
+yapılandırma grupları için 15. sayfayı gösteriyor.
 
 **Bu notta doğrulanmayanlar:** flash ve RAM boyutu, parçada kaç USART/SPI/I2C olduğu (F107 veri
 sayfasından okunmalı), kitin laboratuvardan çıkarılıp çıkarılamayacağı ve görev yükü elektroniğimizin
@@ -51,7 +51,8 @@ for project.md`.
 
 ## Hâlâ açık
 
-- **Kurulum yolu** — laboratuvar geliştirme kartı modüler, delikli pertinaks veya özel PCB. Karar
+- **Kurulum hedefi ve yolu** — laboratuvar kartı belli (yukarıda), ama görev yükünün bu kart üzerine
+  mi kurulacağı, delikli pertinaksa mı taşınacağı, yoksa özel PCB'ye mi gidileceği belli değil. Karar
   verilmedi (issue #32, 2026-12-03 tarihli yorum).
 - **Görev yükünün taşıyacağı bir ek ölçüm.** Seçilmedi (issue #32).
 - **TEKNOFEST çerçevesi** — güncel şartname olmadan ayakta kalıp kalmayacağı (issue #32).
