@@ -1,0 +1,4 @@
+- issue: #33 — Record the lab platform and the proposal deadline
+- owner: @OBODA0  (started 2026-12-03 21:50)
+- files: docs/notes/2026-12-03-course-facts.en.md, docs/notes/2026-12-03-course-facts.tr.md
+- release: deleted in the PR that closes #33
