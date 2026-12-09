@@ -1,0 +1,4 @@
+- issue: #35 — docs: add the term-project proposal draft
+- owner: @OBODA0  (started 2026-12-09 20:25)
+- files: docs/proposal/proposal.docx, claims/35-proposal-draft.md
+- release: deleted in the PR that closes #35
