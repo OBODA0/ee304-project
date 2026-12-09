@@ -1,0 +1,4 @@
+- issue: #37 — docs: add the repository link to the proposal cover
+- owner: @OBODA0  (started 2026-12-09 20:50)
+- files: docs/proposal/proposal.docx, claims/37-repo-link.md
+- release: deleted in the PR that closes #37
