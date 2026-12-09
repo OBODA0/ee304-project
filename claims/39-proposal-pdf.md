@@ -1,0 +1,4 @@
+- issue: #39 — docs: add the proposal PDF to docs/proposal/
+- owner: @OBODA0  (started 2026-12-09 21:00)
+- files: docs/proposal/proposal.pdf, claims/39-proposal-pdf.md
+- release: deleted in the PR that closes #39
