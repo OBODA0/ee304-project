@@ -1,0 +1,4 @@
+- issue: #43 — docs: add shared Obsidian vault config and ignore per-user state
+- owner: @OBODA0  (started 2026-12-18 00:30)
+- files: .gitignore, .obsidian/**, claims/43-obsidian-vault-config.md
+- release: deleted in the PR that closes #43
