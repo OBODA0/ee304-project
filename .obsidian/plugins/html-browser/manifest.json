@@ -1,0 +1,9 @@
+{
+  "id": "html-browser",
+  "name": "HTML Browser",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Opens .html files from the vault in Obsidian's Web viewer tab instead of the system browser.",
+  "author": "OBODA",
+  "isDesktopOnly": true
+}

@@ -37,3 +37,13 @@ Thumbs.db
 .idea/
 .vscode/
 ~$*
+
+# ---- Obsidian ----
+# shared vault config is tracked; per-user state that can conflict between users is ignored
+.obsidian/workspace*.json
+.obsidian/hotkeys.json
+.obsidian/cache/
+.obsidian/plugins/*/data.json
+.obsidian/*.sync-conflict-*
+.obsidian/**/*.sync-conflict-*
+.trash/
