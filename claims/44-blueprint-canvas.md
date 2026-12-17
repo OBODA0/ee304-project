@@ -1,4 +1,0 @@
-- issue: #44 — docs: add the payload blueprint canvas under docs/
-- owner: @OBODA0  (started 2026-12-18 00:30)
-- files: docs/blueprint.canvas, claims/44-blueprint-canvas.md
-- release: deleted in the PR that closes #44
