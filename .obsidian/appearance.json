@@ -1,0 +1,25 @@
+{
+  "accentColor": "#a20b0b",
+  "cssTheme": "OLED.Black",
+  "interfaceFontFamily": "Monocraft",
+  "textFontFamily": "Monocraft",
+  "monospaceFontFamily": "Monocraft",
+  "enabledCssSnippets": [
+    "retro-notebook-bg",
+    "Daily Note",
+    "Notebook Backgrounds",
+    "Runescape",
+    "Japanese Fonts",
+    "Japanese Font Support",
+    "Colored Sidebar Items",
+    "Minecraft",
+    "CyanVoxel's General Tweaks",
+    "Daily Note Themes"
+  ],
+  "translucency": false,
+  "theme": "obsidian",
+  "baseFontSize": 14,
+  "baseFontSizeAction": true,
+  "showRibbon": true,
+  "nativeMenus": false
+}
