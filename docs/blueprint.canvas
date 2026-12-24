@@ -7,7 +7,7 @@
       "y": 80,
       "width": 1000,
       "height": 1010,
-      "label": "Step 2 · MCU core + bring-up"
+      "label": "MCU · STM32F411CEU6 + buses"
     },
     {
       "id": "648fbf6d44fcb9b8",
@@ -16,7 +16,7 @@
       "y": 300,
       "width": 1240,
       "height": 790,
-      "label": "Step 1 · Power + battery (2S Li-ion)"
+      "label": "Power · 2S pack → 5 V → 3.3 V"
     },
     {
       "id": "86f151d1b4a39260",
@@ -25,7 +25,7 @@
       "y": 300,
       "width": 1080,
       "height": 880,
-      "label": "Step 4 · Storage + telemetry (SPI2 + USART2)"
+      "label": "Storage + telemetry · microSD · LoRa"
     },
     {
       "id": "5187fed2f26024b3",
@@ -34,7 +34,7 @@
       "y": 300,
       "width": 1100,
       "height": 880,
-      "label": "Step 5 · User I/O + firmware FSM"
+      "label": "User I/O · LEDs · buzzer · servo"
     },
     {
       "id": "14e0a97dcb198a2e",
@@ -43,7 +43,7 @@
       "y": 1640,
       "width": 2400,
       "height": 340,
-      "label": "Ground side (not on payload)"
+      "label": "Ground station"
     },
     {
       "id": "1864ebf8d97f0594",
@@ -52,7 +52,7 @@
       "y": 300,
       "width": 1040,
       "height": 690,
-      "label": "Step 3 · Sensing + positioning (I2C1 + USART1)"
+      "label": "Sensing · IMU · baro · GPS"
     },
     {
       "id": "8c8da4d9e8e5c9e3",
