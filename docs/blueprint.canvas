@@ -1,28 +1,10 @@
 {
   "nodes": [
     {
-      "id": "ce9920b9e9c95c79",
-      "type": "group",
-      "x": 0,
-      "y": 2160,
-      "width": 1840,
-      "height": 680,
-      "label": "Bench · bring-up + validation"
-    },
-    {
-      "id": "92b0bee70c5ab8c6",
-      "type": "group",
-      "x": 0,
-      "y": 0,
-      "width": 3040,
-      "height": 440,
-      "label": "Overview · read first"
-    },
-    {
       "id": "bdbae3ec82268e71",
       "type": "group",
       "x": 1490,
-      "y": 600,
+      "y": 80,
       "width": 1000,
       "height": 1010,
       "label": "Step 2 · MCU core + bring-up"
@@ -31,7 +13,7 @@
       "id": "648fbf6d44fcb9b8",
       "type": "group",
       "x": 0,
-      "y": 820,
+      "y": 300,
       "width": 1240,
       "height": 790,
       "label": "Step 1 · Power + battery (2S Li-ion)"
@@ -40,7 +22,7 @@
       "id": "86f151d1b4a39260",
       "type": "group",
       "x": 4030,
-      "y": 820,
+      "y": 300,
       "width": 1080,
       "height": 880,
       "label": "Step 4 · Storage + telemetry (SPI2 + USART2)"
@@ -49,7 +31,7 @@
       "id": "5187fed2f26024b3",
       "type": "group",
       "x": 5360,
-      "y": 820,
+      "y": 300,
       "width": 1100,
       "height": 880,
       "label": "Step 5 · User I/O + firmware FSM"
@@ -58,7 +40,7 @@
       "id": "14e0a97dcb198a2e",
       "type": "group",
       "x": 4200,
-      "y": 2160,
+      "y": 1640,
       "width": 2400,
       "height": 340,
       "label": "Ground side (not on payload)"
@@ -67,65 +49,17 @@
       "id": "1864ebf8d97f0594",
       "type": "group",
       "x": 2740,
-      "y": 820,
+      "y": 300,
       "width": 1040,
       "height": 690,
       "label": "Step 3 · Sensing + positioning (I2C1 + USART1)"
-    },
-    {
-      "id": "a2e5dce17ccc8520",
-      "type": "text",
-      "text": "# EE304 payload architecture\nOne bare-metal STM32F411CEU6 payload: 2S Li-ion → L7805 5 V → MCU → sensors → microSD + 5 Hz 433 MHz LoRa.\nRead left → right: power → MCU → sensing → storage / radio → user I/O.\nEvery module card lists **IN** and **OUT**.\n*Decided 2026-12-24 · E22-400T30D-V2 30 dBm · servo in scope.*",
-      "x": 70,
-      "y": 70,
-      "width": 540,
-      "height": 280
-    },
-    {
-      "id": "ed0833cf703df23e",
-      "type": "text",
-      "text": "## Start here: build order\n1. **Power + battery** → Step 1\n2. **MCU core** → Step 2\n3. **Sensing + GPS** → Step 3\n4. **Storage + telemetry** → Step 4\n5. **User I/O + FSM** → Step 5\nRead left to right; each group carries its step.",
-      "x": 650,
-      "y": 70,
-      "width": 400,
-      "height": 280,
-      "color": "4"
-    },
-    {
-      "id": "9dc10a7d73e39fac",
-      "type": "text",
-      "text": "## Measure first\n- [ ] 5 V rail at 8.4 V and 6.0–6.4 V pack (L7805 drop-out)\n- [ ] 3.3 V rail · quiescent current\n- [ ] I2C1: 0x19/0x69, 0x40 (0x41), 0x77\n- [ ] PA4 = 2.80 V at 8.4 V pack\n- [ ] microSD write · ≥ 30 min CSV\n- [ ] E22 TX 515 mA peak · GPS fix · servo PWM",
-      "x": 1090,
-      "y": 70,
-      "width": 380,
-      "height": 300,
-      "color": "3"
-    },
-    {
-      "id": "8f61b93e19a64c57",
-      "type": "text",
-      "text": "## Arrow colours\n🔴 1 · power\n🟦 5 · I2C / sensor signal\n🟩 4 · SPI / storage / next\n🟪 6 · MCU control / GPIO\n🟧 2 · RF / telemetry / bench\nEvery edge is labelled.",
-      "x": 1510,
-      "y": 70,
-      "width": 320,
-      "height": 280
-    },
-    {
-      "id": "16286455db68d3da",
-      "type": "text",
-      "text": "## 5 Hz frame sequence\n① BMI088 · accel 0x19 ±24 g + gyro 0x69\n② MS5611 PROM · D1/D2, 9.04 ms\n③ INA219 · 5 V bus V + I\n④ NEO-7M NMEA at 9600 bps\n⑤ PA4 pack voltage · pack ~30 B\n⑥ → LoRa TX + microSD CSV row",
-      "x": 1870,
-      "y": 70,
-      "width": 460,
-      "height": 280,
-      "color": "5"
     },
     {
       "id": "8c8da4d9e8e5c9e3",
       "type": "text",
       "text": "**2S Li-ion pack — 2× SERTEC 18650**\n7.4 V nom / 8.4 V full · 1500 mAh · 20 C · 11.1 Wh (owned)\nIN  BMS taps + offline charge (TP4056, one cell at a time)\nOUT 6.0–8.4 V pack → 2S BMS\n≈ 8.3 h @ 20 % TX · 4.7 h @ 50 % TX",
       "x": 40,
-      "y": 890,
+      "y": 370,
       "width": 360,
       "height": 210
     },
@@ -134,7 +68,7 @@
       "type": "text",
       "text": "**BlackPill 250 mA LDO → 3.3 V**\nIN  5 V rail\nOUT 3.3 V: STM32 · BMI088 · MS5611 · INA219 · LEDs · buzzer\n37.3 mA typ / 72.6 mA peak = 29 % of 250 mA",
       "x": 840,
-      "y": 890,
+      "y": 370,
       "width": 360,
       "height": 200
     },
@@ -143,7 +77,7 @@
       "type": "text",
       "text": "**STM32F411CEU6 BlackPill V3.1**\nIN  5 V → onboard 250 mA LDO 3.3 V · SWD PA13/PA14\nOUT I2C1 · SPI2 · USART1/2 · ADC1 · PWM · GPIO\n100 MHz · 512 KB flash · 128 KB SRAM",
       "x": 1560,
-      "y": 890,
+      "y": 370,
       "width": 340,
       "height": 180
     },
@@ -152,7 +86,7 @@
       "type": "text",
       "text": "**Bosch BMI088 Shuttle 3.0 — IMU**\nIN  3.3 V · I2C1 PB8/PB9 · SDO=3.3 V\nOUT accel ±24 g 0x19 · gyro ±2000 dps 0x69 · no mag\nwake 0x7C=0x00, 0x7D=0x04, 0x41=0x03\nscan 0x18/0x68 if SDO is low",
       "x": 2810,
-      "y": 890,
+      "y": 370,
       "width": 360,
       "height": 180
     },
@@ -161,7 +95,7 @@
       "type": "text",
       "text": "**SPI microSD module + 16/32 GB card**\nIN  5 V MANDATORY · SPI2 PB12 CS / PB13 SCK / PB14 MISO / PB15 MOSI\nOUT FAT32 CSV blocks · 25 mA typ / 100 mA peak\nverify 3.3 V level shifting (74LVC125A) · tape card",
       "x": 4100,
-      "y": 890,
+      "y": 370,
       "width": 360,
       "height": 190
     },
@@ -170,7 +104,7 @@
       "type": "text",
       "text": "**PA0 KEY button**\nIN  3.3 V · PA0 (EXTI0) · debounced\nOUT mode cycle to FSM\noptional add-on",
       "x": 5430,
-      "y": 890,
+      "y": 370,
       "width": 300,
       "height": 150
     },
@@ -179,7 +113,7 @@
       "type": "text",
       "text": "**GY-NEO7MV — GPS**\nIN  5 V · MS621FE backup · USART1 PA9/PA10\nOUT NMEA/UBX 9600 bps · position + time · PPS (opt)\n3.3 V TTL UART",
       "x": 2810,
-      "y": 1280,
+      "y": 760,
       "width": 360,
       "height": 160
     },
@@ -188,7 +122,7 @@
       "type": "text",
       "text": "**5 Hz telemetry packet**\nIN  IMU · baro · GPS · power fields\nOUT ~30 B binary frame → E22 TX + microSD CSV",
       "x": 4100,
-      "y": 1480,
+      "y": 960,
       "width": 340,
       "height": 150
     },
@@ -197,7 +131,7 @@
       "type": "text",
       "text": "**L7805 — 5 V linear regulator**\nIN  switched 6.0–8.4 V · 0.33 µF in\nOUT 5.0 V → INA219 VIN+ · 100 µF + 0.1 µF · heatsink ~2.5 W peak\ndropout ~2 V → verify at 6.0–6.4 V pack",
       "x": 440,
-      "y": 1130,
+      "y": 610,
       "width": 360,
       "height": 190
     },
@@ -206,7 +140,7 @@
       "type": "text",
       "text": "**5 V rail**\nIN  INA219 VIN− (5.0 V from L7805)\nOUT E22 515 mA · microSD 100 mA · GPS 67 mA · servo peak TBD\n+ LDO 72.6 mA = 754.6 mA peak (without servo)\n100 µF + 100 nF at each 5 V module",
       "x": 840,
-      "y": 1130,
+      "y": 610,
       "width": 360,
       "height": 190
     },
@@ -215,7 +149,7 @@
       "type": "text",
       "text": "**INA219 — 5 V current / bus monitor**\nIN  VIN+ from L7805 · VIN− → 5 V rail · VCC 3.3 V · I2C1\nOUT bus voltage + current · 0x40 (2nd: A0 → 0x41)\n1 mA max",
       "x": 440,
-      "y": 1350,
+      "y": 830,
       "width": 360,
       "height": 150
     },
@@ -224,7 +158,7 @@
       "type": "text",
       "text": "**Clock + SysTick**\nIN  25 MHz HSE · 32 kHz LSE\nOUT 100 MHz PLL · 1 ms tick · 5 Hz scheduler\n__WFI() sleep between frames",
       "x": 2030,
-      "y": 660,
+      "y": 140,
       "width": 380,
       "height": 180
     },
@@ -233,7 +167,7 @@
       "type": "text",
       "text": "**I2C1 bus master**\nOUT PB8 SCL · PB9 SDA (AF04) → BMI088 · MS5611 · INA219\nshared 0x19/0x69 · 0x77 · 0x40/0x41\nR_eq 1.8 kΩ (1 INA) / 1.53 kΩ (2 INA) · no extra pull-ups",
       "x": 2030,
-      "y": 1010,
+      "y": 490,
       "width": 400,
       "height": 180
     },
@@ -242,7 +176,7 @@
       "type": "text",
       "text": "**Bare-metal CMSIS drivers — no HAL**\nIN  RCC · I2C1 · SPI2 · USART1/2 · ADC1 · TIM3/4 · EXTI\nOUT drivers + USART ring buffers · I2C recovery timeout",
       "x": 1535,
-      "y": 1200,
+      "y": 680,
       "width": 390,
       "height": 160
     },
@@ -251,7 +185,7 @@
       "type": "text",
       "text": "**SPI2 + FatFs block layer**\nOUT PB12 CS · PB13 SCK · PB14 MISO · PB15 MOSI\nDedicated bus — no MISO contention\nChaN FatFs over CMSIS diskio.c",
       "x": 2020,
-      "y": 1400,
+      "y": 880,
       "width": 420,
       "height": 180
     },
@@ -260,7 +194,7 @@
       "type": "text",
       "text": "**GY-63 MS5611 — barometer**\nIN  3.3 V · PS=3.3 V · CSB=GND · I2C1 0x77\nOUT 24-bit pressure 10–1200 mbar · 10 cm altitude\nPROM load · D1/D2 9.04 ms waits",
       "x": 3360,
-      "y": 1060,
+      "y": 540,
       "width": 360,
       "height": 170
     },
@@ -269,7 +203,7 @@
       "type": "text",
       "text": "**PA4 battery sense — ADC1_IN4**\nIN  B+ after DC131 → 20 kΩ → PA4 → 10 kΩ → GND\n+ 100 nF · 8.4 V → 2.80 V max\nOUT V_bat = ADC/4095 × 3.3 × 3",
       "x": 3320,
-      "y": 1280,
+      "y": 760,
       "width": 340,
       "height": 160
     },
@@ -278,7 +212,7 @@
       "type": "text",
       "text": "**FAT32 CSV logging**\nIN  one 5 Hz frame + timestamps\nOUT one CSV row per frame · ≥ 30 min intact log\nChaN FatFs via CMSIS diskio.c",
       "x": 4700,
-      "y": 1000,
+      "y": 480,
       "width": 360,
       "height": 160
     },
@@ -287,7 +221,7 @@
       "type": "text",
       "text": "**E22-400T30D-V2 — payload TX**\nIN  5 V · USART2 PA2/PA3 · M0 PB4 · M1 PB5 · AUX PB6\nOUT 433 MHz 30 dBm · TX 515 mA / RX 14 mA\n3.3 V UART only · add 470 µF bulk at VCC",
       "x": 4100,
-      "y": 1120,
+      "y": 600,
       "width": 400,
       "height": 190
     },
@@ -296,7 +230,7 @@
       "type": "text",
       "text": "**Payload antenna — 3 dBi flexible**\nIN  SMA male → E22 SMA-K\nOUT 433 MHz omni · 13.5 cm\nclear of metal · never TX without antenna",
       "x": 4710,
-      "y": 1360,
+      "y": 840,
       "width": 340,
       "height": 150
     },
@@ -305,7 +239,7 @@
       "type": "text",
       "text": "**I/O + control pin map**\nOUT PB0/PB1 TIM3 PWM LEDs · PC13 LED · PB7 buzzer\nservo PWM pin TBD · PB4/PB5 LoRa · PB6 AUX\nPA4 ADC1 battery · PA9/PA10 GPS · PA2/PA3 LoRa",
       "x": 5380,
-      "y": 1120,
+      "y": 600,
       "width": 400,
       "height": 150
     },
@@ -314,7 +248,7 @@
       "type": "text",
       "text": "**Status LEDs — TIM3 PWM**\nIN  PB0 TIM3_CH3 · PB1 TIM3_CH4 · PC13\nOUT breathing idle · alert strobe\n330 Ω each · ~4.5 mA per LED",
       "x": 5380,
-      "y": 1310,
+      "y": 790,
       "width": 340,
       "height": 150
     },
@@ -323,7 +257,7 @@
       "type": "text",
       "text": "**PB7 active buzzer**\nIN  3.3 V module · PB7 GPIO (< 1 mA trigger)\nOUT alarm tone · recovery beacon\nTIM4 cadence",
       "x": 5990,
-      "y": 1390,
+      "y": 870,
       "width": 340,
       "height": 150
     },
@@ -332,7 +266,7 @@
       "type": "text",
       "text": "**Firmware FSM**\nSTANDBY → CALIBRATION → ACTIVE_LOGGING → ALERT\nIN  PA0 KEY · IMU · baro · GPS · PA4\nOUT LEDs · buzzer · LoRa frame · servo release at apogee",
       "x": 5990,
-      "y": 970,
+      "y": 450,
       "width": 430,
       "height": 190
     },
@@ -341,7 +275,7 @@
       "type": "text",
       "text": "**PC — Python viewer + CSV logger**\nIN  USB serial 115200\nOUT live 5 Hz view · CSV log · loss < 2 %\nmatch channel + 9.6 kbps both ends",
       "x": 6140,
-      "y": 2255,
+      "y": 1735,
       "width": 420,
       "height": 150
     },
@@ -350,7 +284,7 @@
       "type": "text",
       "text": "**E15-USB-T2 — USB-TTL**\nIN  PC USB 5 V · ground E22 UART (3.3 V)\nOUT USB serial → PC\nreplaces CP2102",
       "x": 5560,
-      "y": 2255,
+      "y": 1735,
       "width": 300,
       "height": 160
     },
@@ -359,7 +293,7 @@
       "type": "text",
       "text": "**E22-400T30D-V2 — ground RX**\nIN  external 5 V 2 A (TX 515 mA > USB 500 mA)\nOUT UART 3.3 V → E15-USB-T2\nsame channel · 9.6 kbps air",
       "x": 4880,
-      "y": 2255,
+      "y": 1735,
       "width": 380,
       "height": 160
     },
@@ -368,60 +302,15 @@
       "type": "text",
       "text": "**Ground antenna — 3 dBi flexible**\nIN  SMA male → ground E22 SMA-K\nOUT 433 MHz omni · clear of metal",
       "x": 4320,
-      "y": 2275,
+      "y": 1755,
       "width": 340,
       "height": 130
-    },
-    {
-      "id": "6e83f8a7fcce9031",
-      "type": "text",
-      "text": "**Bench instruments**\nMultimeter — rails, current\nScope / logic analyser — TX, PWM, SPI\nST-LINK SWD registers · serial 115200",
-      "x": 1380,
-      "y": 2230,
-      "width": 400,
-      "height": 180
-    },
-    {
-      "id": "fe4f01a50ad693ed",
-      "type": "text",
-      "text": "**Bring-up order on the bench**\n1. 5 V rail at 8.4 V and 6.0–6.4 V pack\n2. 3.3 V rail · quiescent current\n3. SWD flash + I2C scan 0x19/0x69, 0x40/0x41, 0x77\n4. PA4 2.80 V max · microSD write\n5. E22 TX 515 mA · GPS fix · servo PWM · 5 Hz",
-      "x": 930,
-      "y": 2230,
-      "width": 420,
-      "height": 220
-    },
-    {
-      "id": "fd30f1fb019736e8",
-      "type": "text",
-      "text": "**Acceptance targets + carrier**\n≥ 30 min intact FAT32 CSV · loss < 2 %\nADC ±50 mV · baro ±0.5 m repeatability\n2S 1500 mAh ≈ 8.3 h @ 20 % TX / 4.7 h @ 50 % TX\n90 × 70 mm PCB or perfboard · M3 standoffs",
-      "x": 1160,
-      "y": 2560,
-      "width": 440,
-      "height": 210
-    },
-    {
-      "id": "3432b581d6e4796f",
-      "type": "text",
-      "text": "**Decoupling + bus hygiene**\n100 µF + 100 nF at E22, SD, GPS, sensors\n220–470 µF bulk at E22 VCC · 0.1 µF + 100 µF at L7805\nNo extra I2C pull-ups · float PB6 AUX at startup",
-      "x": 180,
-      "y": 2590,
-      "width": 420,
-      "height": 160
-    },
-    {
-      "id": "ce07da80ea5bd7ae",
-      "type": "text",
-      "text": "**Bench safety + wiring rules**\n2S BMS on the pack · TP4056 offline only (never 2S holder)\nST-LINK GND+SWDIO+SWCLK only while powered\nNo 5 V TTL on E22 / GPS · microSD needs 5 V · 3.3 V buzzer",
-      "x": 140,
-      "y": 2230,
-      "width": 420,
-      "height": 180
     },
     {
       "id": "b2c3d4e5f6071829",
       "type": "text",
       "x": 440,
-      "y": 890,
+      "y": 370,
       "width": 360,
       "height": 190,
       "text": "**TP4056 ×3 — offline cell charger**\nIN  5 V USB / bench supply · ONE 1S cell\nOUT 4.2 V CC/CV · cell removed from holder\nnever wired to the 2S pack"
@@ -430,7 +319,7 @@
       "id": "a1f2c3d4e5b60718",
       "type": "text",
       "x": 40,
-      "y": 1130,
+      "y": 610,
       "width": 360,
       "height": 150,
       "text": "**2S BMS — mandatory (5–10 A)**\nIN  cell 1 / cell 2 taps · pack −\nOUT protected 6.0–8.4 V → DC131 switch\nover-charge · over-discharge · short"
@@ -439,7 +328,7 @@
       "id": "c3d4e5f60718293a",
       "type": "text",
       "x": 40,
-      "y": 1350,
+      "y": 830,
       "width": 360,
       "height": 150,
       "text": "**DC131 switch — arm / master**\nIN  protected 2S + · 6 A DPST\nOUT switched 6.0–8.4 V → L7805 IN\n0 µA cutoff when off"
@@ -448,49 +337,22 @@
       "id": "57a110ff00000001",
       "type": "text",
       "x": 1560,
-      "y": 660,
+      "y": 140,
       "width": 380,
       "height": 180,
       "text": "**ST-LINK V2 — SWD**\nIN  PC USB\nOUT SWDIO PA13 · SWCLK PA14 · NRST\nNo 3V3 pin while board is powered"
     },
     {
-      "id": "d4e5f60718293a4c",
-      "type": "text",
-      "x": 2410,
-      "y": 70,
-      "width": 560,
-      "height": 340,
-      "text": "## Net map — what connects to what\n- **5 V rail** → E22 TX · microSD · GPS · servo · INA219\n- **3.3 V rail** → MCU · BMI088 · MS5611 · INA219 · LEDs · buzzer\n- **I2C1** PB8/PB9 → BMI088 0x19/0x69 · MS5611 0x77 · INA219 0x40/0x41\n- **SPI2** PB12–15 → microSD (5 V supply)\n- **USART1** PA9/PA10 → GPS 9600 bps\n- **USART2** PA2/PA3 → E22 TX · M0 PB4 · M1 PB5 · AUX PB6\n- **ADC1_IN4** PA4 ← 20 kΩ/10 kΩ divider (2.8 V max)\n- **PWM** PB0/PB1 TIM3 → LEDs · PB7 TIM4 → buzzer · servo PWM pin TBD"
-    },
-    {
       "id": "5e2b0a0000000002",
       "type": "text",
       "x": 5990,
-      "y": 1210,
+      "y": 690,
       "width": 340,
       "height": 140,
       "text": "**Separation servo — PWM**\nIN  5 V supply · 3.3 V PWM pin TBD\nOUT horn release at apogee"
     }
   ],
   "edges": [
-    {
-      "id": "692c5b53186d599f",
-      "fromNode": "a2e5dce17ccc8520",
-      "fromSide": "right",
-      "toNode": "ed0833cf703df23e",
-      "toSide": "left",
-      "color": "4",
-      "label": "next"
-    },
-    {
-      "id": "7ef59906ecd3231f",
-      "fromNode": "ed0833cf703df23e",
-      "fromSide": "right",
-      "toNode": "9dc10a7d73e39fac",
-      "toSide": "left",
-      "color": "4",
-      "label": "next"
-    },
     {
       "id": "cf35dcaf4dbad7d5",
       "fromNode": "b2c3d4e5f6071829",
@@ -742,42 +604,6 @@
       "toSide": "left",
       "color": "6",
       "label": "PWM pin TBD"
-    },
-    {
-      "id": "5e1dec26a970c7fa",
-      "fromNode": "ce07da80ea5bd7ae",
-      "fromSide": "right",
-      "toNode": "fe4f01a50ad693ed",
-      "toSide": "left",
-      "color": "2",
-      "label": "wiring rules first"
-    },
-    {
-      "id": "4ad640c0e6118f70",
-      "fromNode": "ce07da80ea5bd7ae",
-      "fromSide": "bottom",
-      "toNode": "3432b581d6e4796f",
-      "toSide": "top",
-      "color": "2",
-      "label": "rules before power-up"
-    },
-    {
-      "id": "165bdca98955ada9",
-      "fromNode": "fe4f01a50ad693ed",
-      "fromSide": "bottom",
-      "toNode": "fd30f1fb019736e8",
-      "toSide": "top",
-      "color": "2",
-      "label": "pass / fail gates"
-    },
-    {
-      "id": "f233ea76dd29dc0e",
-      "fromNode": "3432b581d6e4796f",
-      "fromSide": "right",
-      "toNode": "fd30f1fb019736e8",
-      "toSide": "left",
-      "color": "2",
-      "label": "decoupling + pull-ups"
     }
   ]
 }
