@@ -1,4 +1,0 @@
-- issue: #53 — docs: relabel blueprint canvas groups as schematic blocks, not steps
-- owner: @OBODA0  (started 2026-12-24 21:42)
-- files: docs/blueprint.canvas, claims/53-blueprint-schematic-labels.md
-- release: deleted in the PR that closes #53
