@@ -34,7 +34,7 @@
       "y": 300,
       "width": 1100,
       "height": 880,
-      "label": "User I/O · LEDs · buzzer · servo"
+      "label": "User I/O · button · buzzer"
     },
     {
       "id": "14e0a97dcb198a2e",
@@ -66,7 +66,7 @@
     {
       "id": "a500c719eb050ef5",
       "type": "text",
-      "text": "**BlackPill 250 mA LDO → 3.3 V**\nIN  5 V rail\nOUT 3.3 V: STM32 · BMI088 · MS5611 · INA219 · LEDs · buzzer\n37.3 mA typ / 72.6 mA peak = 29 % of 250 mA",
+      "text": "**BlackPill 250 mA LDO → 3.3 V**\nIN  5 V rail\nOUT 3.3 V: STM32 · BMI088 · MS5611 · INA219 · buzzer\n37.3 mA typ / 72.6 mA peak = 29 % of 250 mA",
       "x": 840,
       "y": 370,
       "width": 360,
@@ -138,7 +138,7 @@
     {
       "id": "49e5560ac78e1381",
       "type": "text",
-      "text": "**5 V rail**\nIN  INA219 VIN− (5.0 V from L7805)\nOUT E22 515 mA · microSD 100 mA · GPS 67 mA · servo peak TBD\n+ LDO 72.6 mA = 754.6 mA peak (without servo)\n100 µF + 100 nF at each 5 V module",
+      "text": "**5 V rail**\nIN  INA219 VIN− (5.0 V from L7805)\nOUT E22 515 mA · microSD 100 mA · GPS 67 mA\n+ LDO 72.6 mA = 754.6 mA peak\n100 µF + 100 nF at each 5 V module",
       "x": 840,
       "y": 610,
       "width": 360,
@@ -237,19 +237,10 @@
     {
       "id": "8ea3978f3568571d",
       "type": "text",
-      "text": "**I/O + control pin map**\nOUT PB0/PB1 TIM3 PWM LEDs · PC13 LED · PB7 buzzer\nservo PWM pin TBD · PB4/PB5 LoRa · PB6 AUX\nPA4 ADC1 battery · PA9/PA10 GPS · PA2/PA3 LoRa",
+      "text": "**I/O + control pin map**\nOUT PB7 buzzer · PB4/PB5 LoRa · PB6 AUX\nPA4 ADC1 battery · PA9/PA10 GPS · PA2/PA3 LoRa\nfree: PA5–PA7, PA15, PB10, PB0/PB1, PC13",
       "x": 5380,
       "y": 600,
       "width": 400,
-      "height": 150
-    },
-    {
-      "id": "3e557e2eed432b5a",
-      "type": "text",
-      "text": "**Status LEDs — TIM3 PWM**\nIN  PB0 TIM3_CH3 · PB1 TIM3_CH4 · PC13\nOUT breathing idle · alert strobe\n330 Ω each · ~4.5 mA per LED",
-      "x": 5380,
-      "y": 790,
-      "width": 340,
       "height": 150
     },
     {
@@ -264,7 +255,7 @@
     {
       "id": "9adfd4ce813fe78a",
       "type": "text",
-      "text": "**Firmware FSM**\nSTANDBY → CALIBRATION → ACTIVE_LOGGING → ALERT\nIN  PA0 KEY · IMU · baro · GPS · PA4\nOUT LEDs · buzzer · LoRa frame · servo release at apogee",
+      "text": "**Firmware FSM**\nSTANDBY → CALIBRATION → ACTIVE_LOGGING → ALERT\nIN  PA0 KEY · IMU · baro · GPS · PA4\nOUT buzzer · LoRa frame · CSV logging",
       "x": 5990,
       "y": 450,
       "width": 430,
@@ -341,15 +332,6 @@
       "width": 380,
       "height": 180,
       "text": "**ST-LINK V2 — SWD**\nIN  PC USB\nOUT SWDIO PA13 · SWCLK PA14 · NRST\nNo 3V3 pin while board is powered"
-    },
-    {
-      "id": "5e2b0a0000000002",
-      "type": "text",
-      "x": 5990,
-      "y": 690,
-      "width": 340,
-      "height": 140,
-      "text": "**Separation servo — PWM**\nIN  5 V supply · 3.3 V PWM pin TBD\nOUT horn release at apogee"
     }
   ],
   "edges": [
@@ -570,15 +552,6 @@
       "label": "EXTI0 · debounced"
     },
     {
-      "id": "2074234d4de76d93",
-      "fromNode": "8ea3978f3568571d",
-      "fromSide": "bottom",
-      "toNode": "3e557e2eed432b5a",
-      "toSide": "top",
-      "color": "6",
-      "label": "PB0/PB1/PC13"
-    },
-    {
       "id": "093f513b7a9fb6c1",
       "fromNode": "8ea3978f3568571d",
       "fromSide": "right",
@@ -586,24 +559,6 @@
       "toSide": "left",
       "color": "6",
       "label": "PB7 buzzer · TIM4"
-    },
-    {
-      "id": "9f3635b14831c2a3",
-      "fromNode": "9adfd4ce813fe78a",
-      "fromSide": "bottom",
-      "toNode": "5e2b0a0000000002",
-      "toSide": "top",
-      "color": "6",
-      "label": "apogee → PWM release"
-    },
-    {
-      "id": "3023b39d8ec77762",
-      "fromNode": "8ea3978f3568571d",
-      "fromSide": "right",
-      "toNode": "5e2b0a0000000002",
-      "toSide": "left",
-      "color": "6",
-      "label": "PWM pin TBD"
     }
   ]
 }
