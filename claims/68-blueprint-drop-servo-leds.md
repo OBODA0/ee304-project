@@ -1,0 +1,4 @@
+- issue: #68 — docs: remove the separation servo and status LEDs from the blueprint canvas
+- owner: @OBODA0  (started 2026-12-25 00:55)
+- files: docs/blueprint.canvas, claims/68-blueprint-drop-servo-leds.md
+- release: deleted in the PR that closes #68
