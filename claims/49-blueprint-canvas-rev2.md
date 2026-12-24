@@ -1,0 +1,4 @@
+- issue: #49 — docs: refresh the blueprint canvas to the REV 2 baseline with module IN/OUT
+- owner: @OBODA0  (started 2026-12-24 21:15)
+- files: docs/blueprint.canvas, claims/49-blueprint-canvas-rev2.md
+- release: deleted in the PR that closes #49
