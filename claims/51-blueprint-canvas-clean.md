@@ -1,0 +1,4 @@
+- issue: #51 — docs: remove the unplanned overview and bench guide from the blueprint canvas
+- owner: @OBODA0  (started 2026-12-24 21:32)
+- files: docs/blueprint.canvas, claims/51-blueprint-canvas-clean.md
+- release: deleted in the PR that closes #51
