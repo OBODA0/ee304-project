@@ -34,7 +34,7 @@
       "y": 300,
       "width": 1100,
       "height": 880,
-      "label": "User I/O · button · buzzer"
+      "label": "User I/O · LED · button · buzzer"
     },
     {
       "id": "14e0a97dcb198a2e",
@@ -66,7 +66,7 @@
     {
       "id": "a500c719eb050ef5",
       "type": "text",
-      "text": "**BlackPill 250 mA LDO → 3.3 V**\nIN  5 V rail\nOUT 3.3 V: STM32 · BMI088 · MS5611 · INA219 · buzzer\n37.3 mA typ / 72.6 mA peak = 29 % of 250 mA",
+      "text": "**BlackPill 250 mA LDO → 3.3 V**\nIN  5 V rail\nOUT 3.3 V: STM32 · BMI088 · MS5611 · INA219 · LED · buzzer\n37.3 mA typ / 72.6 mA peak = 29 % of 250 mA",
       "x": 840,
       "y": 370,
       "width": 360,
@@ -237,7 +237,7 @@
     {
       "id": "8ea3978f3568571d",
       "type": "text",
-      "text": "**I/O + control pin map**\nOUT PB7 buzzer · PB4/PB5 LoRa · PB6 AUX\nPA4 ADC1 battery · PA9/PA10 GPS · PA2/PA3 LoRa\nfree: PA5–PA7, PA15, PB10, PB0/PB1, PC13",
+      "text": "**I/O + control pin map**\nOUT PB0 TIM3_CH3 status LED PWM · PB7 buzzer TIM4\nPB4/PB5 LoRa · PB6 AUX · PA4 ADC1 battery\nPA9/PA10 GPS · PA2/PA3 LoRa · free PA5–PA7, PA15, PB10, PB1, PC13",
       "x": 5380,
       "y": 600,
       "width": 400,
@@ -246,7 +246,7 @@
     {
       "id": "29457dfa11761275",
       "type": "text",
-      "text": "**PB7 active buzzer**\nIN  3.3 V module · PB7 GPIO (< 1 mA trigger)\nOUT alarm tone · recovery beacon\nTIM4 cadence",
+      "text": "**PB7 active buzzer**\nIN  3.3 V module · PB7 TIM4 PWM (< 1 mA trigger)\nOUT alarm tone · recovery beacon\nTIM4 PWM",
       "x": 5990,
       "y": 870,
       "width": 340,
@@ -255,7 +255,7 @@
     {
       "id": "9adfd4ce813fe78a",
       "type": "text",
-      "text": "**Firmware FSM**\nSTANDBY → CALIBRATION → ACTIVE_LOGGING → ALERT\nIN  PA0 KEY · IMU · baro · GPS · PA4\nOUT buzzer · LoRa frame · CSV logging",
+      "text": "**Firmware FSM**\nSTANDBY → CALIBRATION → ACTIVE_LOGGING → ALERT\nIN  PA0 KEY · IMU · baro · GPS · PA4\nOUT LED · buzzer · LoRa frame · CSV logging",
       "x": 5990,
       "y": 450,
       "width": 430,
@@ -332,6 +332,15 @@
       "width": 380,
       "height": 180,
       "text": "**ST-LINK V2 — SWD**\nIN  PC USB\nOUT SWDIO PA13 · SWCLK PA14 · NRST\nNo 3V3 pin while board is powered"
+    },
+    {
+      "id": "3e557e2eed432b5a",
+      "type": "text",
+      "x": 5380,
+      "y": 790,
+      "width": 340,
+      "height": 150,
+      "text": "**Status LED — TIM3 PWM**\nIN  PB0 TIM3_CH3 · 330 Ω to GND\nOUT status brightness PWM (course PWM requirement)\n~4.5 mA"
     }
   ],
   "edges": [
@@ -559,6 +568,15 @@
       "toSide": "left",
       "color": "6",
       "label": "PB7 buzzer · TIM4"
+    },
+    {
+      "id": "58836ffed29600cd",
+      "fromNode": "8ea3978f3568571d",
+      "fromSide": "bottom",
+      "toNode": "3e557e2eed432b5a",
+      "toSide": "top",
+      "color": "6",
+      "label": "PB0 TIM3_CH3 PWM"
     }
   ]
 }
