@@ -1,4 +1,0 @@
-- issue: #71 — docs: add the status LED back to the blueprint canvas (course PWM requirement)
-- owner: @OBODA0  (started 2026-12-25 01:10)
-- files: docs/blueprint.canvas, claims/71-blueprint-status-led.md
-- release: deleted in the PR that closes #71
