@@ -1,0 +1,4 @@
+- issue: #74 — Draw the realistic physical assembly of the payload: module placement and wiring on the perfboard
+- owner: @OBODA0  (started 2026-12-29)
+- files: hardware/assembly.svg, hardware/assembly.md, hardware/make_assembly.py, claims/74-assembly-layout.md
+- release: deleted in the PR that closes #74
