@@ -11,8 +11,7 @@ nets, refs and the power tree come from [wiring.md](wiring.md), and colour class
 python3 hardware/make_assembly.py     # writes hardware/assembly.svg; exits non-zero if the layout self-check fails
 ```
 
-The script asserts that no two module boxes overlap, every box is inside the board outline, and every
-mounting hole clears every module box by ≥ 2.1 mm. Do not hand-edit the SVG.
+The script asserts that no two module boxes/appendages overlap (31 boxes, including the INA219 screw terminals and SMA-J bulkhead), every box is inside the board outline, every mounting hole clears every box by ≥ 2.1 mm, and every non-stub GND wire segment connects to the star point at (96, 112). Do not hand-edit the SVG.
 
 ## Board and grid
 
@@ -31,14 +30,14 @@ mounting hole clears every module box by ≥ 2.1 mm. Do not hand-edit the SVG.
 | J3 | microSD module + card | 32 × 24 | (4, 4) | bottom edge y = 28: VCC 17, CS 20, SCK 23, MISO 26, MOSI 29, GND 32; card taped in; verify 74LVC125A |
 | J4 | GY-NEO7MV GPS (USART1, 9600) | 32 × 14 | (40, 4) | bottom edge y = 18: VCC 44, GND 49, TXD 54, RXD 59, PPS NC 64 |
 | J8 | ST-LINK V2 SWD header | 26 × 10 | (42, 40) | bottom edge y = 50: SWDIO 44, SWCLK 49, NRST 54, GND 59, 3V3* 64 (VAPP NC while powered) |
-| J14 | DC131 DPST arm switch | 36 × 14 | (4, 34) | bottom edge y = 48: OUT+ 10, IN− 18, IN+ 26, OUT− 34 (aligned to BMS P−/P+) |
+| J14 | DC131 DPST arm switch | 36 × 14 | (4, 34) | bottom edge y = 48: OUT− 10, IN− 18, IN+ 26, OUT+ 34 (IN−/IN+ aligned to BMS P−/P+) |
 | J13 | 2S BMS (5–10 A, OV/UV/short) | 36 × 18 | (4, 52) | top edge y = 52: P− 18, P+ 26; bottom edge y = 70: B− 10, B1 18, B+ 26 |
 | J12 | 2S 18650 holder (2× SERTEC 1500 mAh 20 C) | 78 × 40 | (4, 74) | horizontal cells; top edge y = 74 pads B− 10, B1 18, B+ 26 |
 | J1 | BlackPill V3.1 STM32F411CEU6, 2×20 @ 2.54 mm | 21 × 53 | (78, 4) | vertical headers along left/right edges, y = 7 + i·2.54 mm; USB-C at top |
 | J2 | E22-400T30D-V2 (433 MHz, 30 dBm) | 22 × 28 | (104, 4) | left edge x = 104: M0 10, M1 12.54, RXD 15.08, TXD 17.62, AUX 20.16, VCC 22.7, GND 25.24; SMA-K at right edge (126, 20) |
 | J5 | BMI088 Shuttle 3.0 (0x19 accel / 0x69 gyro) | 24 × 26 | (131, 30) | P2 (1×9) left edge x = 131, y = 32 + i·2.54; P1 (1×7) right edge x = 155, y = 34 + i·2.54 |
 | J6 | MS5611 GY-63 (0x77) | 22 × 22 | (156, 4) | bottom edge y = 26: VCC 159, GND 162, SCL 165, SDA 168, CSB 171, SDO 174 (NC), PS 177 |
-| J7 | INA219 (0x40, 5 V shunt) | 20 × 28 | (131, 66) | header top edge y = 66: VCC 134, GND 137, SCL 140, SDA 143, A0 146, A1 149; screw terminals left edge x = 131 at y = 88.5 (VIN+) and y = 91.9 (VIN−) |
+| J7 | INA219 (0x40, 5 V shunt) | 20 × 28 | (131, 66) | header top edge y = 66: VCC 134, GND 137, SCL 140, SDA 143, A0 146, A1 149; screw-terminal bodies at (129.4, 87.4, 1.5×2.2) VIN+ and (129.4, 90.8, 1.5×2.2) VIN−, overhanging 1.6 mm left of the INA219 body (to x = 129.4) |
 | J15 | L7805 TO-220 + heatsink | 30 × 22 | (98, 64) | TO-220 inside; pins bottom edge y = 86: IN 105, GND 108, OUT 112 |
 | — | C1 0.33 µF (IN) | 4 × 4 | (99, 89) | below L7805; connected IN pin → C1 top, C1 bottom → GND |
 | — | C2 100 µF (OUT) | 4 × 4 | (110, 89) | below L7805; OUT pin → C2 top, C2 bottom → GND |
@@ -50,9 +49,9 @@ mounting hole clears every module box by ≥ 2.1 mm. Do not hand-edit the SVG.
 | — | D1 status LED (PB0) | Ø 3.3 | centre (158, 82) | ~4.5 mA; cathode → GND tag, anode ← 330 Ω |
 | — | R330 330 Ω | 5 × 2 | (162, 84) | PB0 tag → R330 right end → R330 left → D1 LED |
 | J9 | KEY button | 6 × 6 | (156, 100) | PA0 tag on left terminal, GND tag on right; EXTI0 |
-| J11 | Active buzzer module | 16 × 14 | (136, 98) | top edge y = 98: VCC 139, I/O 143, GND 147; VCC → 3V3, I/O ← PB7 |
+| J11 | Active buzzer module | 16 × 14 | (136, 98) | top edge y = 98: VCC 139, I/O 143, GND 147; VCC → 3V3, I/O ← PB7 (PB7 label inside body) |
 | — | R1 20 kΩ / R2 10 kΩ (PA4 divider) | 3 × 8 each | (125, 96) / (125, 107) | R1 top from switched 2S; node (126.5, 105.5); R2 bottom → GND |
-| — | SMA-J bulkhead | 4 × 4 | (176, 0) top edge | coax from E22 SMA-K via x = 128 and top margin y = 2.5; 433 MHz whip off-board |
+| — | SMA-J bulkhead | 4 × 3.6 | (176, 0) top edge | coax from E22 SMA-K via x = 128 and top margin y = 2.5; 433 MHz whip off-board |
 
 **Not on the board / not in the build:** separation servo (deferred to #67; no servo wiring, power or
 header — **PA5 free**), TP4056 ×3 (offline only). The ground station is a separate side box.
@@ -61,28 +60,31 @@ header — **PA5 free**), TP4056 ×3 (offline only). The ground station is a sep
 
 | Colour | Net class |
 |---|---|
-| Red `#dc2626` | 2S pack / holder taps / BMS B±/B1 / BMS P± / DC131 IN± and switched OUT+ / R1 top |
+| Red `#dc2626` | 2S positive: holder B1/B+, BMS B1/B+/P+, DC131 IN+ and switched OUT+, R1 top |
 | Orange `#ea580c` | 5 V rail (L7805 OUT → C2/C3 → INA219 VIN+ → VIN− → 5 V bus → BlackPill 5V, E22 VCC + C4/C5, microSD VCC + C6/C7, GPS VCC + C8/C9) |
-| Blue `#1d4ed8` | 3.3 V rail (BlackPill 3V3 → BMI088 VDD/VDDIO/SDO, MS5611 VCC/PS, INA219 VCC, buzzer VCC) |
-| Grey `#64748b` | GND — star at L7805 GND / BMS P− (96, 112); bottom bus y = 116.5; left spine x = 2.5; GND lane y = 58.8 |
+| Grey `#64748b` (negative returns) | 2S negative returns before the switch: holder B−, BMS B−/P−, DC131 IN− (separate from star GND; the switch breaks both poles) |
+| Blue `#1d4ed8` | 3.3 V rail (BlackPill 3V3 → BMI088 VDD/VDDIO/SDO + CS/GPIO5 I2C-mode straps, MS5611 VCC/PS, INA219 VCC, buzzer VCC) |
+| Grey `#64748b` (star GND) | DC131 OUT− and all module GND/returns — star at L7805 GND / BMS P− (96, 112); bottom bus y = 116.5; left spine x = 2.5; GND lane y = 58.8 tied to spine x = 96 at y = 58.8→87.2 |
 | Purple `#7c3aed` | I2C1 (PB8 SCL / PB9 SDA → BMI088 P2 SCK/SDI, MS5611, INA219) on lanes y = 57.3 / 58.0 |
 | Teal `#0e7490` | SPI2 (PB12–PB15 → microSD CS/SCK/MISO/MOSI) on lanes y = 30.2–32.6 and verticals x = 70.0–72.4 |
 | Green `#059669` | USART1 GPS (PA9 TX → GPS RXD, GPS TXD → PA10 RX) |
 | Olive `#4d7c0f` | USART2 E22 (PA2 TX → E22 RXD, E22 TXD → PA3 RX) |
 | Slate `#334155` | GPIO / control / SWD: E22 M0/M1/AUX (PB4/PB5/PB6), PB0 LED, PB7 buzzer, PA0 KEY, PA4 divider, SWD (PA13/PA14/NRST) |
 | Pink `#db2777` | RF 433 MHz (E22 SMA-K → bulkhead → antenna; ground-station coax) |
-| Amber dashed `#b45309` | Offline / NC: 3V3 VAPP at J8, TP4056 offline, PPS NC |
+| Amber dashed `#b45309` | Offline / NC: dashed 3V3 VAPP stub at J8; TP4056 ×3 offline block in the notes (not wired); PPS NC is the GPS PPS pad label (no stub) |
 
 Crossings use the halo rule: the run drawn on top carries a board-coloured halo so a crossing reads as a hop.
-Every wiring.md net appears either as a drawn route or in harness schedule **H1–H12** below the board;
-control/user-I/O nets (H10) are short labelled stubs (PB0, PB7, PA0 tags) with the schedule naming both ends.
+Every wiring.md net appears either as a drawn route or in harness schedule **H1–H12** below the board.
+This includes `BMI088_CS/GPIO5` (CS + GPIO5 pads tied to the 3V3 lane via x = 127.6, listed in H5);
+control/user-I/O nets (H10) are short labelled stubs (PB0, PB7, PA0 tags) with the schedule naming both ends;
+`PPS NC` is the GPS pad label; TP4056 ×3 is drawn only as the dashed offline block in the notes.
 
 ## Routing and bundling
 
-- **2S power chain:** holder top pads → BMS bottom pads (straight 4 mm); BMS P−/P+ → DC131 IN−/IN+ (straight 4 mm); DC131 OUT+ exits down to y = 50.2, runs right to x = 42 and down/right at y = 72 to x = 84, then to y = 95.5 and the R1 top (126.5, 96) while tapping L7805 IN at (84, 88). OUT− exits down to y = 50.9 and joins the bottom GND bus via x = 84.6.
+- **2S power chain:** holder top pads → BMS bottom pads (straight 4 mm); BMS P−/P+ → DC131 IN−/IN+ (straight 4 mm; B−/P−/IN− are the pre-switch negative returns, not star GND). DC131 OUT+ (pad x = 34) exits down to y = 50.2, runs right to x = 42 and down/right at y = 72 to x = 84, then to y = 95.5 and the R1 top (126.5, 96) while tapping L7805 IN at (84, 88). DC131 OUT− (pad x = 10) runs left at y = 48 to the left GND spine at (2.5, 48).
 - **5 V:** L7805 OUT → C2/C3 → x = 129.2 → INA219 VIN+; VIN− → x = 130.2 → bus lane y = 61.5 (x = 103.3–130.2) → BlackPill 5V (right pin i19, x = 103.3) and E22 VCC (x = 122 → y = 35.5 → C4/C5). The BlackPill left 5V pin (i0) feeds the top rail y = 1.4 across to x = 1.2 and down the left margin to y = 28.8, feeding C6/C7 and microSD VCC; a branch at x = 37.3 drops to y = 18.8 for GPS VCC and C8/C9.
-- **3.3 V:** BlackPill 3V3 (right pin i18, y = 52.72) → x = 102.5 → lane y = 60 (x = 102.5–177) → BMI088 VDD/VDDIO, MS5611 VCC/PS, INA219 VCC, buzzer VCC (via x = 153 and y = 95.7).
-- **GND:** single star at (96, 112). Bottom bus y = 116.5 from x = 2.5 to x = 170; left spine x = 2.5 up to top lane y = 2.6 (feeds microSD/GPS/C6–C9 ground rails at x = 38.9); GND lane y = 58.8 from x = 59 (J8) to x = 171 (MS GND/CSB) connects spine x = 96, BlackPill GND, E22 GND (via x = 123), BMI088, INA219 GND/A0/A1.
+- **3.3 V:** BlackPill 3V3 (right pin i18, y = 52.72) → x = 102.5 → lane y = 60 (x = 102.5–177) → BMI088 VDD/VDDIO and its CS/GPIO5 straps (pads x = 131 tied at x = 127.6), MS5611 VCC/PS, INA219 VCC, buzzer VCC (via x = 153 and y = 95.7).
+- **GND:** single star at (96, 112). Bottom bus y = 116.5 from x = 2.5 to x = 170; left spine x = 2.5 up to top lane y = 2.6 (feeds microSD/GPS/C6–C9 ground rails at x = 38.9); GND lane y = 58.8 from x = 59 (J8) to x = 171 (MS GND/CSB) connects spine x = 96 via the vertical (96, 58.8)→(96, 87.2), BlackPill GND, E22 GND (via x = 123), BMI088, INA219 GND/A0/A1. The generator checks that every non-stub GND segment reaches the star.
 - **I2C1:** PB8/PB9 exit right to x = 100.3 / 101.0 and run on lanes y = 57.3 / 58.0 with junction dots at BMI088 (x = 128.4/129.2), INA219 (x = 140/143) and MS5611 (x = 165/168).
 - **SPI2:** PB12–PB15 (left pins i8–i11) → x = 70.0–72.4 verticals → lanes y = 30.2–32.6 → microSD pads CS/SCK/MISO/MOSI.
 - **USART/E22:** PA9/PA10 left pins route via x = 73.2/74.0 to GPS RXD/TXD; PA2/PA3/PB4/PB5/PB6 right pins route in the x = 100.6–103.6 corridor to E22 RXD/TXD/M0/M1/AUX.
@@ -92,12 +94,12 @@ control/user-I/O nets (H10) are short labelled stubs (PB0, PB7, PA0 tags) with t
 
 ## Clearance / conflict checks
 
-- Generator self-check (runs before writing the SVG): 28 module/component boxes, 0 overlaps, all inside 180 × 120 mm, 7 holes clear by ≥ 2.1 mm. Any violation exits non-zero.
+- Generator self-check (runs before writing the SVG): 31 boxes (including INA219 VIN+/VIN− terminal bodies and the SMA-J bulkhead), 0 overlaps, all inside 180 × 120 mm, 7 holes clear by ≥ 2.1 mm, and all non-stub GND segments connected to the star at (96, 112). Any violation exits non-zero.
 - 2S holder is the largest body (4–82, 74–114); DC131 (4–40, 34–48), BMS (4–40, 52–70) and microSD/GPS/J8 sit above it with ≥ 2 mm gaps.
-- L7805 heatsink (98–128, 64–86) clears BMS (x ≤ 40), holder (x ≤ 82) and INA219 (x ≥ 131) by ≥ 3 mm; TO-220 body and pins stay inside the heatsink/board outline. C1–C3 are below the heatsink (y ≥ 89).
+- L7805 heatsink (98–128, 64–86) clears BMS (x ≤ 40), holder (x ≤ 82) and the INA219 body (x = 131) by 3 mm; the INA219 screw-terminal bodies overhang to x = 129.4, still leaving 1.4 mm to the heatsink right edge (included in the 31-box self-check). TO-220 body and pins stay inside the heatsink/board outline. C1–C3 are below the heatsink (y ≥ 89).
 - BlackPill (78–99, 4–57) and E22 (104–126, 4–32) are separated by 5 mm; MS5611 (156–178, 4–26) clears BMI088 (131–155, 30–56) and the right margin.
 - BMI088 P2/P1, MS5611, INA219, buzzer, KEY, LED/R330, divider and C10 all have distinct boxes; no connector/pad overhangs the board edge (SMA-J bulkhead and antenna sit on/off the top edge by design).
-- E22 SMA-K coax runs in the top margin (y = 2.5) to the bulkhead at (176, 0); antenna whip is off-board, clear of metal. Keep the antenna away from the 2S pack and ≥ 1 m from the ground-station antenna.
+- E22 SMA-K coax runs in the top margin (y = 2.5) to the SMA-J bulkhead at (176, 0), which is 4 × 3.6 mm and clears the MS5611 top edge by 0.4 mm (included in the self-check); antenna whip is off-board, clear of metal. Keep the antenna away from the 2S pack and ≥ 1 m from the ground-station antenna.
 - Module pin order is illustrative (pin counts follow wiring.md); verify silkscreen before soldering.
 
 ## Grounding / TP4056 offline note

@@ -110,8 +110,13 @@ def L(mx1, my1, mx2, my2, color, width=1.4, dash=None):
                 color, width, dash=dash)
 
 
-def wire(points_mm, color, width=1.5, dash=None):
+SEGMENTS = []   # (x1, y1, x2, y2, color, stub) in mm, for connectivity self-checks
+
+
+def wire(points_mm, color, width=1.5, dash=None, stub=False):
     pts = [(BX + x * PPM, BY + y * PPM) for x, y in points_mm]
+    for (x1, y1), (x2, y2) in zip(points_mm, points_mm[1:]):
+        SEGMENTS.append((x1, y1, x2, y2, color, stub))
     if dash:
         wires.append(poly(pts, color, width, dash=dash))
     else:
@@ -274,7 +279,7 @@ body.append(T(6, 37.6, "DC131 DPST (J14)", size=7.0, fill=INK, weight="bold"))
 body.append(T(6, 40.4, "arm · 6 A · 0 µA off", size=5.4, fill=MUTED))
 body.append(R(31, 35.6, 4.5, 4.5, fill="#e2e8f0", stroke="#475569", sw=1.0, rx=1))
 dc_xs = [10, 18, 26, 34]
-dc_lab = ["OUT+", "IN−", "IN+", "OUT−"]
+dc_lab = ["OUT−", "IN−", "IN+", "OUT+"]
 
 # ---- BMS (J13) (4,52,36,18)
 box("BMS", 4, 52, 36, 18)
@@ -297,9 +302,9 @@ holder_xs = {"B-": 10, "B1": 18, "B+": 26}
 # ---- BlackPill V3.1 (J1) (78,4,21,53) — headers left/right, 2.54 mm pitch
 box("BlackPill", 78, 4, 21, 53)
 body.append(R(78, 4, 21, 53, fill="#ffffff", stroke="#1e293b", sw=1.6))
-body.append(T(88.5, 30, "BlackPill V3.1 · STM32F411CEU6", size=7.2, fill=INK,
-              weight="bold", anchor="middle", rot=-90))
-body.append(T(88.5, 30, "USB-C · 2×20 @ 2.54 mm", size=5.2, fill=MUTED, anchor="middle", rot=-90))
+body.append(T(86.0, 48, "BlackPill V3.1 · STM32F411CEU6", size=7.2, fill=INK,
+              weight="bold", anchor="start", rot=-90))
+body.append(T(89.6, 48, "USB-C · 2×20 @ 2.54 mm", size=5.2, fill=MUTED, anchor="start", rot=-90))
 body.append(R(85, 2.2, 7, 2.2, fill="#cbd5e1", stroke="#475569", sw=0.9, rx=1))
 bp_left = ["5V", "PB10*", "PC13*", "NRST", "SWO*", "PA1*", "PA13", "PA14",
            "PB12", "PB13", "PB14", "PB15", "PA9", "PA10", "PB1*", "PA15*",
@@ -339,9 +344,9 @@ ms_lab = ["VCC", "GND", "SCL", "SDA", "CSB", "SDO", "PS"]
 # ---- BMI088 Shuttle 3.0 (J5) (131,30,24,26) — P2 left, P1 right
 box("BMI088", 131, 30, 24, 26)
 body.append(R(131, 30, 24, 26, fill="#f5f3ff", stroke=C_I2C, sw=1.4))
-body.append(T(143, 42.0, "BMI088 Shuttle 3.0", size=6.6, fill=INK, weight="bold",
-              anchor="middle", rot=-90))
-body.append(T(143, 42.0, "0x19 accel · 0x69 gyro", size=5.0, fill=MUTED, anchor="middle", rot=-90))
+body.append(T(140.8, 52, "BMI088 Shuttle 3.0", size=6.6, fill=INK, weight="bold",
+              anchor="start", rot=-90))
+body.append(T(144.4, 52, "0x19 accel · 0x69 gyro", size=5.0, fill=MUTED, anchor="start", rot=-90))
 bmi_p2 = ["CS", "SCK/SCL", "SDO", "SDI/SDA", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "PROM_RW"]
 bmi_p1 = ["VDD", "VDDIO", "GND", "GPIO0", "GPIO1", "GPIO2/INT1", "GPIO3/INT2"]
 bmi_p2_y = [32 + i * PITCH for i in range(9)]
@@ -356,8 +361,10 @@ box("INA219", 131, 66, 20, 28)
 body.append(R(131, 66, 20, 28, fill="#eff6ff", stroke=C_3V3, sw=1.4))
 body.append(T(133, 73.8, "INA219 (J7)", size=7.0, fill=INK, weight="bold"))
 body.append(T(133, 76.6, "0x40 · 5 V shunt", size=5.4, fill=MUTED))
-body.append(R(128.6, 87.4, 3.6, 2.2, fill="#22c55e", stroke="#166534", sw=0.9, rx=1))
-body.append(R(128.6, 90.8, 3.6, 2.2, fill="#22c55e", stroke="#166534", sw=0.9, rx=1))
+body.append(R(129.4, 87.4, 1.5, 2.2, fill="#22c55e", stroke="#166534", sw=0.9, rx=0.7))
+body.append(R(129.4, 90.8, 1.5, 2.2, fill="#22c55e", stroke="#166534", sw=0.9, rx=0.7))
+box("INA_VIN+_term", 129.4, 87.4, 1.5, 2.2)
+box("INA_VIN-_term", 129.4, 90.8, 1.5, 2.2)
 body.append(T(133.6, 89.2, "VIN+", size=4.8, fill=BODY))
 body.append(T(133.6, 92.6, "VIN−", size=4.8, fill=BODY))
 ina_xs = [134, 137, 140, 143, 146, 149]
@@ -434,9 +441,10 @@ body.append(R(132, 110, 3, 3, fill="#fde68a", stroke="#a16207", sw=1.0, rx=1))
 body.append(T(133.5, 112.05, "C10", size=3.8, fill=INK, anchor="middle", weight="bold"))
 
 # ---- RF bulkhead at top edge x=176
-body.append(R(176.0, 0.0, 4.0, 4.0, fill="#cbd5e1", stroke="#475569", sw=1.2, rx=1))
-body.append(f'<circle cx="{fmt(BX + 178 * PPM)}" cy="{fmt(BY + 2 * PPM)}" r="4" '
+body.append(R(176.0, 0.0, 4.0, 3.6, fill="#cbd5e1", stroke="#475569", sw=1.2, rx=1))
+body.append(f'<circle cx="{fmt(BX + 178 * PPM)}" cy="{fmt(BY + 1.8 * PPM)}" r="4" '
             f'fill="#ffffff" stroke="#475569" stroke-width="1.1"/>')
+box("SMA_bulkhead", 176.0, 0.0, 4.0, 3.6)
 
 
 # ================================================================ WIRING
@@ -446,31 +454,33 @@ wire([(126, 20), (128, 20), (128, 2.5), (176, 2.5), (176, 1.5)], C_RF, 2.6)
 # ---- H1: holder → BMS
 for lab, col in (("B-", C_GND), ("B1", C_PWR), ("B+", C_PWR)):
     x = holder_xs[lab]
-    wire([(x, 74), (x, 70)], col, 2.0)
+    wire([(x, 74), (x, 70)], col, 2.0, stub=(lab == "B-"))   # B- is a cell tap, not star GND
 # ---- H2: BMS → DC131; DC131 OUT+ → L7805 IN + R1 top; OUT− → star
 wire([(26, 52), (26, 48)], C_PWR, 2.2)
-wire([(18, 52), (18, 48)], C_GND, 2.0)
-wire([(10, 48), (10, 50.2), (42, 50.2), (42, 72), (84, 72), (84, 95.5), (126.5, 95.5), (126.5, 96)], C_PWR, 2.2)
-dot(10, 48, C_PWR)
+wire([(18, 52), (18, 48)], C_GND, 2.0, stub=True)   # pre-switch negative return
+wire([(34, 48), (34, 50.2), (42, 50.2), (42, 72), (84, 72), (84, 95.5), (126.5, 95.5), (126.5, 96)], C_PWR, 2.2)
+dot(34, 48, C_PWR)
 dot(84, 88.0, C_PWR)
 dot(126.5, 95.5, C_PWR)
-wire([(34, 48), (34, 50.9), (42.8, 50.9), (42.8, 72.5), (84.6, 72.5), (84.6, 116.5), (170, 116.5)], C_GND, 1.8)
-dot(34, 48, C_GND)
+wire([(10, 48), (2.5, 48)], C_GND, 1.8)
+wire([(96, 116.5), (170, 116.5)], C_GND, 1.8)
+dot(10, 48, C_GND)
+dot(2.5, 48, C_GND)
 wire([(84, 88.0), (105, 88.0), (105, 86)], C_PWR, 1.6)
 wire([(101, 89), (101, 88.0)], C_PWR, 1.3)
 wire([(101, 93), (101, 93.4), (96, 93.4)], C_GND, 1.3)
 wire([(108, 86), (108, 87.2), (96, 87.2), (96, 116.5)], C_GND, 1.6)
 wire([(112, 86), (112, 89)], C_5V, 1.6)
 wire([(112, 86.6), (118.5, 86.6), (118.5, 89)], C_5V, 1.4)
-wire([(112, 86.6), (129.2, 86.6), (129.2, 88.5), (131, 88.5)], C_5V, 1.8)
+wire([(112, 86.6), (129.2, 86.6), (129.2, 88.5), (130.9, 88.5)], C_5V, 1.8)
 dot(112, 86.6, C_5V)
 dot(118.5, 86.6, C_5V)
 wire([(112, 93), (112, 93.4), (96, 93.4)], C_GND, 1.3)
 wire([(118.5, 92), (118.5, 93.4), (112, 93.4)], C_GND, 1.3)
 
 # ---- H3: 5 V bus from INA219 VIN−; branches to BlackPill, E22, microSD, GPS
-wire([(131, 91.9), (130.2, 91.9), (130.2, 61.5), (103.3, 61.5)], C_5V, 2.2)
-dot(131, 91.9, C_5V)
+wire([(130.9, 91.9), (130.2, 91.9), (130.2, 61.5), (103.3, 61.5)], C_5V, 2.2)
+dot(130.9, 91.9, C_5V)
 wire([(99, bp_y[19]), (103.3, bp_y[19]), (103.3, 61.5)], C_5V, 1.8)
 dot(103.3, 61.5, C_5V)
 # BlackPill 5V left i0 → top lane → microSD VCC / C6-C7 / GPS VCC / C8-C9
@@ -500,6 +510,11 @@ wire([(99, bp_y[18]), (102.5, bp_y[18]), (102.5, 60.0), (177, 60.0)], C_3V3, 2.0
 wire([(155, bmi_p1_y[0]), (157, bmi_p1_y[0]), (157, 60.0)], C_3V3, 1.4)
 wire([(155, bmi_p1_y[1]), (158.2, bmi_p1_y[1]), (158.2, 60.0)], C_3V3, 1.4)
 wire([(131, bmi_p2_y[2]), (129.8, bmi_p2_y[2]), (129.8, 60.0)], C_3V3, 1.3)
+# BMI088 CS + GPIO5 I2C-mode straps → 3V3 (verify on Shuttle board)
+wire([(131, bmi_p2_y[0]), (127.6, bmi_p2_y[0]), (127.6, 60.0)], C_3V3, 1.3)
+wire([(131, bmi_p2_y[5]), (127.6, bmi_p2_y[5])], C_3V3, 1.3)
+dot(127.6, bmi_p2_y[5], C_3V3)
+dot(127.6, 60.0, C_3V3)
 wire([(159, 26), (159, 60.0)], C_3V3, 1.4)
 wire([(177, 26), (177, 60.0)], C_3V3, 1.3)
 wire([(134, 66), (134, 60.0)], C_3V3, 1.4)
@@ -551,13 +566,13 @@ tag(65, 55.8, "3V3 VAPP NC", C_OFF, anchor="left", size=4.8)
 
 # ---- H10: user I/O — labelled stubs + local wires
 wire([(162, 85), (160, 85), (160, 82), (159.7, 82)], C_GPIO, 1.4)
-wire([(156.3, 82), (154.2, 82), (154.2, 84.2)], C_GND, 1.3)
+wire([(156.3, 82), (154.2, 82), (154.2, 84.2)], C_GND, 1.3, stub=True)
 tag(154.2, 84.2, "GND", C_GND, anchor="right", size=4.4)
 wire([(167, 85), (169.2, 85)], C_GPIO, 1.3)
 tag(169.2, 85, "PB0", C_GPIO, anchor="left", size=4.4)
 wire([(156, 103), (154.6, 103)], C_GPIO, 1.3)
 tag(154.6, 103, "PA0", C_GPIO, anchor="right", size=4.4)
-wire([(162, 103), (163.4, 103)], C_GND, 1.3)
+wire([(162, 103), (163.4, 103)], C_GND, 1.3, stub=True)
 tag(163.4, 103, "GND", C_GND, anchor="left", size=4.4)
 wire([(147, 98), (153.5, 98), (153.5, 116.5)], C_GND, 1.3)
 wire([(143, 98), (143, 97.0)], C_GPIO, 1.2)
@@ -581,7 +596,7 @@ wire([(32, 28), (32, 33.2)], C_GND, 1.3)
 wire([(6.75, 32.5), (6.75, 33.2)], C_GND, 1.1)
 wire([(11.75, 32.5), (11.75, 33.2)], C_GND, 1.1)
 wire([(6.75, 33.2), (2.5, 33.2)], C_GND, 1.3)
-wire([(12, 33.2), (38.9, 33.2)], C_GND, 1.3)
+wire([(11.75, 33.2), (38.9, 33.2)], C_GND, 1.3)
 # GPS GND rail y=23.2
 wire([(49, 18), (49, 23.2)], C_GND, 1.3)
 wire([(38.9, 23.2), (53.5, 23.2)], C_GND, 1.4)
@@ -600,6 +615,7 @@ dot(110, 41.5, C_GND)
 dot(116, 41.5, C_GND)
 # GND lane y=58.8 from J8 GND (59,50) through spine x=96 to right margin
 wire([(59, 58.8), (171, 58.8)], C_GND, 1.8)
+wire([(96, 58.8), (96, 87.2)], C_GND, 1.8)
 wire([(78, bp_y[19]), (75.8, bp_y[19]), (75.8, 58.8)], C_GND, 1.4)   # BlackPill left GND
 wire([(99, bp_y[15]), (101.7, bp_y[15]), (101.7, 58.8)], C_GND, 1.4)  # BlackPill right GND
 wire([(162, 26), (162, 58.8)], C_GND, 1.3)      # MS GND
@@ -631,7 +647,7 @@ for x, lab in zip(dc_xs, dc_lab):
     top.append(T(x, 45.9, lab, size=4.2, fill=BODY, anchor="middle"))
 for lab, x in bms_top.items():
     pad(x, 52, color=C_PWR)
-    top.append(T(x, 50.9, lab, size=4.2, fill=BODY, anchor="middle"))
+    top.append(T(x, 54.4, lab, size=4.2, fill=BODY, anchor="middle"))
 for lab, x in bms_bot.items():
     pad(x, 70, color=C_GND if lab == "B-" else C_PWR)
     top.append(T(x, 68.8, lab, size=4.2, fill=BODY, anchor="middle"))
@@ -671,7 +687,7 @@ sched = [
     ("H2", "switched 2S", "BMS P± → DC131 IN±; OUT+ → L7805 IN + C1 + R1 top; OUT− → star GND (drawn)"),
     ("H3", "5 V rail", "L7805 OUT → C2/C3 → INA219 VIN+→VIN− → 5 V bus → BlackPill 5V, E22 VCC (C4/C5), microSD VCC (C6/C7), GPS VCC (C8/C9) (drawn)"),
     ("H4", "3.3 V rail", "BlackPill 3V3 → BMI088 VDD/VDDIO/SDO, MS5611 VCC/PS (SDO NC), INA219 VCC, buzzer VCC (drawn)"),
-    ("H5", "I2C1", "PB8 SCL / PB9 SDA → BMI088 P2 SCK/SDI, MS5611 SCL/SDA, INA219 SCL/SDA; A0/A1 → GND (drawn)"),
+    ("H5", "I2C1", "PB8 SCL / PB9 SDA → BMI088 P2 SCK/SDI, MS5611, INA219; BMI088 CS + GPIO5 → 3V3 straps, SDO → 3V3; A0/A1 → GND (drawn; verify flyer)"),
     ("H6", "SPI2", "PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD CS/SCK/MISO/MOSI (drawn; verify 74LVC125A)"),
     ("H7", "USART1 GPS", "PA9 TX → GPS RXD; GPS TXD → PA10 RX; PPS NC (drawn)"),
     ("H8", "USART2 + E22 ctrl", "PA2 TX → E22 RXD; E22 TXD → PA3 RX; PB4 M0, PB5 M1, PB6 AUX (drawn)"),
@@ -824,6 +840,12 @@ for bx0, title, lines in notes:
     bg.append(text(bx0 + 14, 1206, title, size=10.4, fill=INK, weight="bold"))
     for i, ln in enumerate(lines):
         bg.append(text(bx0 + 16, 1236 + i * 24, f"•  {ln}", size=7.8, fill=BODY))
+# offline-only TP4056 block (drawn element, dashed amber: never wired to the pack)
+bg.append(rect(1430, 1448, 196, 96, fill="#fffbeb", stroke=C_OFF, sw=1.3, rx=4, dash="5 3"))
+bg.append(text(1442, 1470, "TP4056 ×3 — offline only", size=8.4, fill=C_OFF, weight="bold"))
+bg.append(text(1442, 1488, "bench cell chargers (5 V USB in)", size=7.4, fill=BODY))
+bg.append(text(1442, 1506, "one cell each · not wired to", size=7.4, fill=BODY))
+bg.append(text(1442, 1524, "pack / BMS / DC131 / board GND", size=7.4, fill=BODY))
 
 bg.append(text(28, 1620,
                "Generated by hardware/make_assembly.py from hardware/wiring.md, hardware/schematic.svg and "
@@ -857,7 +879,44 @@ def _check_layout():
     return errs
 
 
-LAYOUT_ERRORS = _check_layout()
+def _pt_on_seg(px, py, s, tol=0.03):
+    x1, y1, x2, y2 = s[0], s[1], s[2], s[3]
+    if abs(x1 - x2) <= tol:
+        return abs(px - x1) <= tol and min(y1, y2) - tol <= py <= max(y1, y2) + tol
+    if abs(y1 - y2) <= tol:
+        return abs(py - y1) <= tol and min(x1, x2) - tol <= px <= max(x1, x2) + tol
+    return False
+
+
+def _seg_touch(a, b):
+    return (_pt_on_seg(a[0], a[1], b) or _pt_on_seg(a[2], a[3], b) or
+            _pt_on_seg(b[0], b[1], a) or _pt_on_seg(b[2], b[3], a))
+
+
+def _check_gnd():
+    """Every non-stub GND wire must reach the star point (96, 112) through touching segments."""
+    g = [s for s in SEGMENTS if s[4] == C_GND and not s[5]]
+    star = [i for i, s in enumerate(g) if _pt_on_seg(96, 112, s)]
+    if not star:
+        return ["GND: no segment passes through star (96, 112)"]
+    seen, stack = set(), [star[0]]
+    while stack:
+        i = stack.pop()
+        if i in seen:
+            continue
+        seen.add(i)
+        for j, s in enumerate(g):
+            if j not in seen and _seg_touch(g[i], s):
+                stack.append(j)
+    errs = [f"GND disconnected: segment {s[:4]}" for i, s in enumerate(g) if i not in seen]
+    if not any(_pt_on_seg(96, 58.8, s) for s in g):
+        errs.append("GND: lane y=58.8 not tied to spine at (96,58.8)")
+    if not any(_pt_on_seg(11.75, 33.2, s) for s in g):
+        errs.append("GND: C7 bottom lead not on GND rail y=33.2")
+    return errs
+
+
+LAYOUT_ERRORS = _check_layout() + _check_gnd()
 
 # ================================================================ ASSEMBLE
 svg = [
