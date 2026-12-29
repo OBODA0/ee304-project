@@ -6,20 +6,22 @@ needs more than two lines, it belongs in a skill under `skills/`.
 ## Project
 
 EE304 Embedded Systems final project (AGU, 2026-2027 Fall). Two students, one repo, agents on both
-sides. STM32 with CMSIS, hardware prototype on a breadboard, graded by a demo, a report and this
-repository's history. The project itself is not chosen yet; when it is, this section names the
-board, the peripherals and the measured result.
+sides. STM32 with CMSIS, payload electronics on perfboard, graded by a demo, a report and this
+repository's history. The system is fixed: an STM32F411CEU6 BlackPill payload with BMI088, MS5611,
+INA219, GY-NEO7MV GPS, microSD, E22-400T30D-V2 LoRa, status LED, buzzer and KEY; measured result
+pending bench tests.
 
-Where things live: issues are GitHub Issues (operations in `docs/agents/tracker.md`), the plan is
-issue #6, code is `firmware/`, hardware notes and schematics are `hardware/`, and everything written
-for the grade is in `docs/`.
+Where things live: issues are GitHub Issues (operations in `docs/agents/tracker.md`), the current
+plan is the open `work:plan` issue (#47), code is `firmware/`, hardware notes and schematics are
+`hardware/`, and everything written for the grade is in `docs/`.
 
 ## Non-negotiables
 
 - **`main` is never pushed to directly**, except a claim file or a docs edit the human approved for
   that specific commit. No standing permission, no "it was trivial".
 - **Check the branch before every commit** (`git branch --show-current`). A commit on `main` is a
-  mistake even before it is pushed.
+  mistake even before it is pushed — except the claim-file and owner-approved docs-edit exceptions
+  above.
 - **One concern per PR.** If the description needs two reasons, it is two PRs.
 - **Touch only the files named in the claim.** Anything else is a new issue, not a helpful detour.
 - **A claim is a commit.** If your push is rejected, someone else claimed it first: pull, pick
@@ -60,10 +62,13 @@ issue. There is no expiry on a claim: if one looks abandoned, ask.
 
 Two-way and one-way, decided by path, with one state trigger.
 
+**`AGENTS.md` exception:** only the interface agent (the one talking to the owner) edits this file.
+Show the exact diff in chat; after the owner approves that diff, commit it straight to `main` as
+the owner's approved docs edit. No worker, no PR, no separate review.
+
 **One-way** (needs an agent review **and** a human approval recorded on the PR — `skills/waiting`):
-`hardware/**`, the pin map
-file, `AGENTS.md`, `skills/**`, `.github/**`, money spent on a part, and anything submitted to
-Canvas.
+`hardware/**`, the pin map file, `skills/**`, `.github/**`, money spent on a part, and anything
+submitted to Canvas.
 
 **Two-way** (agent review is enough, and the reviewer may merge): everything else.
 
@@ -113,6 +118,13 @@ they are marked in English.
 ## Skills
 
 Read the skill, do not improvise its procedure. `skills/README.md` records where each came from.
+
+**Skill precedence.** Files under `skills/` are the only authoritative procedures for this repo.
+A profile or globally installed skill with the same name is only an index entry — ignore its text
+and open the repo file. Before working a ticket, read the repo skill its type requires:
+`work:grilling` → `skills/grilling/SKILL.md` then `skills/domain-modeling/SKILL.md`;
+`work:research` → `skills/research/SKILL.md`; implementation tickets → `skills/implement/SKILL.md`.
+No question, dispatch or resolution starts before those files are open.
 
 | Situation | Skill |
 |---|---|
