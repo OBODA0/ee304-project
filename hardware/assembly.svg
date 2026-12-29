@@ -198,8 +198,8 @@
 <text x="1990" y="500" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.6" fill="#0f172a" text-anchor="start" font-weight="bold">PC</text>
 <text x="1990" y="515" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7.2" fill="#475569" text-anchor="start">Python viewer + CSV logger</text>
 <rect x="1970" y="611" width="20" height="18" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.1"/>
-<text x="1990" y="608" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7" fill="#334155" text-anchor="start">USB serial 115200 · 5 Hz view</text>
-<text x="1990" y="624" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7" fill="#475569" text-anchor="start">loss &lt; 2 % · match air rate</text>
+<text x="2006" y="608" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7" fill="#334155" text-anchor="start">USB serial 115200 · 5 Hz view</text>
+<text x="2006" y="624" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7" fill="#475569" text-anchor="start">loss &lt; 2 % · CSV log</text>
 <polyline points="1562,430 1562,470 1510,470 1510,500" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1562,430 1562,470 1510,470 1510,500" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1592,430 1592,470 1595,470 1595,500" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>

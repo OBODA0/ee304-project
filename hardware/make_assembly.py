@@ -773,8 +773,16 @@ bg.append(text(pc_x + 10, pc_y + 20, "PC", size=9.6, fill=INK, weight="bold"))
 bg.append(text(pc_x + 10, pc_y + 35, "Python viewer + CSV logger", size=7.2, fill=MUTED))
 pc_usb = (pc_x, 620)
 bg.append(rect(pc_usb[0] - 10, pc_usb[1] - 9, 20, 18, fill="#cbd5e1", stroke="#475569", sw=1.1, rx=2))
-bg.append(text(pc_x + 10, pc_y + 128, "USB serial 115200 · 5 Hz view", size=7.0, fill=BODY))
-bg.append(text(pc_x + 10, pc_y + 144, "loss < 2 % · match air rate", size=7.0, fill=MUTED))
+bg.append(text(pc_x + 26, pc_y + 128, "USB serial 115200 · 5 Hz view", size=7.0, fill=BODY))
+bg.append(text(pc_x + 26, pc_y + 144, "loss < 2 % · CSV log", size=7.0, fill=MUTED))
+GS_PLUGS = [("GS_USB plug", 1970, 611, 20, 18), ("E15 USB plug", 1910, 611, 20, 18)]
+GS_TEXTS = [
+    ("PC line 1", pc_x + 26, pc_y + 128, "USB serial 115200 · 5 Hz view", 7.0, "start"),
+    ("PC line 2", pc_x + 26, pc_y + 144, "loss < 2 % · CSV log", 7.0, "start"),
+    ("PC USB in", e15_x + 120, e15_y + 100, "PC USB 5 V in", 7.0, "middle"),
+    ("GS_USB", 1950, 600, "GS_USB", 7.0, "middle"),
+    ("GS_UART", 1420, 625, "GS_UART_TX / GS_UART_RX · 3.3 V TTL", 8.0, "start"),
+]
 
 
 def gwire(points, color, width=1.8, dash=None):
@@ -942,7 +950,20 @@ def _check_wire_terminals():
     return errs
 
 
-LAYOUT_ERRORS = _check_layout() + _check_gnd() + _check_wire_terminals() + SCHED_ERRORS
+def _check_gs_text():
+    errs = []
+    for name, x, y, s, size, anchor in GS_TEXTS:
+        w = len(s) * size * 0.62
+        x1 = x if anchor == "start" else x - w / 2
+        x2 = x1 + w
+        y1, y2 = y - size * 0.8, y + size * 0.25
+        for pname, px_, py_, pw_, ph_ in GS_PLUGS:
+            if x2 > px_ and x1 < px_ + pw_ and y2 > py_ and y1 < py_ + ph_:
+                errs.append(f"ground-station text {name} overlaps {pname}")
+    return errs
+
+
+LAYOUT_ERRORS = _check_layout() + _check_gnd() + _check_wire_terminals() + SCHED_ERRORS + _check_gs_text()
 
 # ================================================================ ASSEMBLE
 svg = [
