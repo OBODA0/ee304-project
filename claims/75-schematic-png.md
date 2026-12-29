@@ -1,4 +1,0 @@
-- issue: #75 — Add a PNG export of the hardware schematic beside the SVG and link hardware docs
-- owner: @OBODA0  (started 2026-12-29)
-- files: hardware/schematic.png, hardware/README.md, claims/75-schematic-png.md
-- release: deleted in the PR that closes #75
