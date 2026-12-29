@@ -114,37 +114,37 @@
 <text x="85" y="1032" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">2S pack: holder B−/B1/B+ → BMS B−/B1/B+ (drawn)</text>
 <rect x="56" y="1040.2" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="68" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H2</text>
-<text x="85" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">switched 2S: BMS P± → DC131 IN±; OUT+ → L7805 IN + C1 + R1 top; OUT− → star GND (drawn)</text>
+<text x="85" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">switched 2S: BMS P± → DC131 IN±; OUT+ → L7805 IN + C1 + R1; OUT− → star (drawn)</text>
 <rect x="56" y="1057.4" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="68" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H3</text>
-<text x="85" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">5 V rail: L7805 OUT → C2/C3 → INA219 VIN+→VIN− → 5 V bus → BlackPill 5V, E22 VCC (C4/C5), microSD VCC (C6/C7), GPS VCC (C8/C9) (drawn)</text>
+<text x="85" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">5 V rail: L7805 OUT → C2/C3 → INA VIN+→VIN− → 5 V bus → BlackPill/E22/SD/GPS (drawn)</text>
 <rect x="56" y="1074.6" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="68" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H4</text>
-<text x="85" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">3.3 V rail: BlackPill 3V3 → BMI088 VDD/VDDIO/SDO, MS5611 VCC/PS (SDO NC), INA219 VCC, buzzer VCC (drawn)</text>
+<text x="85" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">3.3 V rail: BlackPill 3V3 → BMI VDD/VDDIO/SDO/CS/GPIO5, MS5611 VCC/PS, INA VCC, buzzer (drawn)</text>
 <rect x="56" y="1091.8" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="68" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H5</text>
-<text x="85" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">I2C1: PB8 SCL / PB9 SDA → BMI088 P2 SCK/SDI, MS5611, INA219; BMI088 CS + GPIO5 → 3V3 straps, SDO → 3V3; A0/A1 → GND (drawn; verify flyer)</text>
+<text x="85" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">I2C1: PB8/PB9 → BMI, MS5611, INA SCL/SDA; BMI CS+GPIO5→3V3; A0/A1→GND (drawn)</text>
 <rect x="56" y="1109" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="68" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H6</text>
-<text x="85" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">SPI2: PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD CS/SCK/MISO/MOSI (drawn; verify 74LVC125A)</text>
+<text x="85" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">SPI2: PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD (drawn; verify 74LVC125A)</text>
 <rect x="464" y="1023" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1032" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H7</text>
-<text x="493" y="1032" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">USART1 GPS: PA9 TX → GPS RXD; GPS TXD → PA10 RX; PPS NC (drawn)</text>
+<text x="493" y="1032" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">USART1 GPS: PA9→GPS RXD, GPS TXD→PA10; PPS NC (drawn)</text>
 <rect x="464" y="1040.2" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H8</text>
-<text x="493" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">USART2 + E22 ctrl: PA2 TX → E22 RXD; E22 TXD → PA3 RX; PB4 M0, PB5 M1, PB6 AUX (drawn)</text>
+<text x="493" y="1049.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">USART2 + E22 ctrl: PA2→RXD, PA3←TXD, PB4 M0, PB5 M1, PB6 AUX (drawn)</text>
 <rect x="464" y="1057.4" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H9</text>
-<text x="493" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">SWD: PA13 SWDIO, PA14 SWCLK, NRST → J8; J8 GND → star bus; 3V3 VAPP NC (drawn)</text>
+<text x="493" y="1066.4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">SWD: PA13 SWDIO, PA14 SWCLK, NRST → J8; J8 GND → star; 3V3 VAPP NC (drawn)</text>
 <rect x="464" y="1074.6" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H10</text>
-<text x="493" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">user I/O: PB0 → 330 Ω → D1 LED → GND; PB7 → buzzer I/O; PA0 → KEY → GND; buzzer VCC → 3V3 (net labels)</text>
+<text x="493" y="1083.6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">user I/O: PB0→330 Ω→LED→GND; PB7→buzzer I/O; PA0→KEY→GND; buzzer VCC→3V3 (stubs)</text>
 <rect x="464" y="1091.8" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H11</text>
-<text x="493" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">PA4 divider: DC131 OUT+ → R1 20 kΩ → PA4 node → R2 10 kΩ → GND; C10 100 nF node→GND; PA4 trace → node (drawn)</text>
+<text x="493" y="1100.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">PA4 divider: DC131 OUT+→R1→PA4 node→R2→GND; C10 node→GND; PA4 trace→node (drawn)</text>
 <rect x="464" y="1109" width="24" height="12" rx="2" fill="#334155" stroke="#334155" stroke-width="0.6"/>
 <text x="476" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6.4" fill="#ffffff" text-anchor="middle" font-weight="bold">H12</text>
-<text x="493" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">GND / offline: single star at L7805 GND / BMS P−; bottom bus + left/top spines; TP4056 ×3 offline only; PA5 free</text>
+<text x="493" y="1118" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="6" fill="#334155" text-anchor="start">GND / offline: star (96,112); GND bus/spines; TP4056×3 offline; PA5 free; SD card taped</text>
 <text x="44" y="1154" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="7.2" fill="#475569" text-anchor="start">Pads: open circle = header pin / module pad; ring = M3 mounting hole. RF coax is a direct SMA pigtail; keep the antenna clear of metal. Pin order is illustrative — verify silkscreen before soldering.</text>
 <polyline points="2420,360 2412,290 2430,220 2416,150" fill="none" stroke="#db2777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="2420" cy="360" r="7" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
@@ -409,14 +409,14 @@
 <polyline points="752,776 752,794" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="752,779.6 791,779.6 791,794" fill="none" stroke="#f4e9d8" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="752,779.6 791,779.6 791,794" fill="none" stroke="#ea580c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="752,779.6 855.2,779.6 855.2,791 865.4,791" fill="none" stroke="#f4e9d8" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="752,779.6 855.2,779.6 855.2,791 865.4,791" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="752,779.6 860.9,779.6 860.9,784.4" fill="none" stroke="#f4e9d8" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="752,779.6 860.9,779.6 860.9,784.4" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="752,818 752,820.4 656,820.4" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="752,818 752,820.4 656,820.4" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="791,812 791,820.4 752,820.4" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="791,812 791,820.4 752,820.4" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="865.4,811.4 861.2,811.4 861.2,629 699.8,629" fill="none" stroke="#f4e9d8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="865.4,811.4 861.2,811.4 861.2,629 699.8,629" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="856.4,811.4 854.3,811.4 854.3,629 699.8,629" fill="none" stroke="#f4e9d8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="856.4,811.4 854.3,811.4 854.3,629 699.8,629" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="674,591.56 699.8,591.56 699.8,629" fill="none" stroke="#f4e9d8" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="674,591.56 699.8,591.56 699.8,629" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="548,302 543.2,302 543.2,268.4 87.2,268.4 87.2,432.8 182,432.8" fill="none" stroke="#f4e9d8" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -548,10 +548,8 @@
 <polyline points="120.5,455 120.5,459.2" fill="none" stroke="#64748b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="150.5,455 150.5,459.2" fill="none" stroke="#f4e9d8" stroke-width="3.9" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="150.5,455 150.5,459.2" fill="none" stroke="#64748b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="120.5,459.2 95,459.2" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="120.5,459.2 95,459.2" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="150.5,459.2 313.4,459.2" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="150.5,459.2 313.4,459.2" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="95,459.2 313.4,459.2" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="95,459.2 313.4,459.2" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="374,368 374,399.2" fill="none" stroke="#f4e9d8" stroke-width="4.1" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="374,368 374,399.2" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="313.4,399.2 401,399.2" fill="none" stroke="#f4e9d8" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -660,7 +658,7 @@
 <circle cx="95" cy="548" r="3" fill="#64748b" stroke="#ffffff" stroke-width="1.0"/>
 <circle cx="752" cy="779.6" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
 <circle cx="791" cy="779.6" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
-<circle cx="865.4" cy="811.4" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
+<circle cx="856.4" cy="811.4" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
 <circle cx="699.8" cy="629" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
 <circle cx="182" cy="432.8" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>
 <circle cx="303.8" cy="268.4" r="3" fill="#ea580c" stroke="#ffffff" stroke-width="1.0"/>

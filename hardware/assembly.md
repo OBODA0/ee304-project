@@ -11,7 +11,7 @@ nets, refs and the power tree come from [wiring.md](wiring.md), and colour class
 python3 hardware/make_assembly.py     # writes hardware/assembly.svg; exits non-zero if the layout self-check fails
 ```
 
-The script asserts that no two module boxes/appendages overlap (31 boxes, including the INA219 screw terminals and SMA-J bulkhead), every box is inside the board outline, every mounting hole clears every box by ≥ 2.1 mm, and every non-stub GND wire segment connects to the star point at (96, 112). Do not hand-edit the SVG.
+Before writing the SVG the script asserts that no two module boxes/appendages overlap (31 boxes, including the INA219 screw terminals and SMA-J bulkhead), every box is inside the board outline, every mounting hole clears every box by ≥ 2.1 mm, every non-stub GND wire segment connects to the star point at (96, 112), no wire segment passes through an INA219 terminal body, and no harness-schedule line overflows its column. Any failure exits non-zero without writing the SVG. Do not hand-edit the SVG.
 
 ## Board and grid
 
@@ -74,15 +74,18 @@ header — **PA5 free**), TP4056 ×3 (offline only). The ground station is a sep
 | Amber dashed `#b45309` | Offline / NC: dashed 3V3 VAPP stub at J8; TP4056 ×3 offline block in the notes (not wired); PPS NC is the GPS PPS pad label (no stub) |
 
 Crossings use the halo rule: the run drawn on top carries a board-coloured halo so a crossing reads as a hop.
-Every wiring.md net appears either as a drawn route or in harness schedule **H1–H12** below the board.
+Payload wiring nets are either drawn as routes or listed in harness schedule **H1–H12** below the board.
 This includes `BMI088_CS/GPIO5` (CS + GPIO5 pads tied to the 3V3 lane via x = 127.6, listed in H5);
 control/user-I/O nets (H10) are short labelled stubs (PB0, PB7, PA0 tags) with the schedule naming both ends;
 `PPS NC` is the GPS pad label; TP4056 ×3 is drawn only as the dashed offline block in the notes.
+`SD_CARD` is the microSD card slot drawn inside the J3 body (no wire), not an H-row net. The
+ground-station nets `RF_433_GND`, `EXT_5V_2A`, `GND_GS`, `GS_UART_TX`, `GS_UART_RX`, `GS_USB` and `GS_AIR`
+are drawn in the separate side box at right, not in H1–H12.
 
 ## Routing and bundling
 
 - **2S power chain:** holder top pads → BMS bottom pads (straight 4 mm); BMS P−/P+ → DC131 IN−/IN+ (straight 4 mm; B−/P−/IN− are the pre-switch negative returns, not star GND). DC131 OUT+ (pad x = 34) exits down to y = 50.2, runs right to x = 42 and down/right at y = 72 to x = 84, then to y = 95.5 and the R1 top (126.5, 96) while tapping L7805 IN at (84, 88). DC131 OUT− (pad x = 10) runs left at y = 48 to the left GND spine at (2.5, 48).
-- **5 V:** L7805 OUT → C2/C3 → x = 129.2 → INA219 VIN+; VIN− → x = 130.2 → bus lane y = 61.5 (x = 103.3–130.2) → BlackPill 5V (right pin i19, x = 103.3) and E22 VCC (x = 122 → y = 35.5 → C4/C5). The BlackPill left 5V pin (i0) feeds the top rail y = 1.4 across to x = 1.2 and down the left margin to y = 28.8, feeding C6/C7 and microSD VCC; a branch at x = 37.3 drops to y = 18.8 for GPS VCC and C8/C9.
+- **5 V:** L7805 OUT → C2/C3 → y = 86.6 → (130.15, 86.6) → down into the top of the INA219 VIN+ terminal at (130.15, 87.4); VIN− exits the left edge of its terminal at (129.4, 91.9) → x = 129.05 (clear of the terminal bodies x = 129.4–130.9 and the heatsink x ≤ 128) → bus lane y = 61.5 (x = 103.3–129.05) → BlackPill 5V (right pin i19, x = 103.3) and E22 VCC (x = 122 → y = 35.5 → C4/C5). The BlackPill left 5V pin (i0) feeds the top rail y = 1.4 across to x = 1.2 and down the left margin to y = 28.8, feeding C6/C7 and microSD VCC; a branch at x = 37.3 drops to y = 18.8 for GPS VCC and C8/C9.
 - **3.3 V:** BlackPill 3V3 (right pin i18, y = 52.72) → x = 102.5 → lane y = 60 (x = 102.5–177) → BMI088 VDD/VDDIO and its CS/GPIO5 straps (pads x = 131 tied at x = 127.6), MS5611 VCC/PS, INA219 VCC, buzzer VCC (via x = 153 and y = 95.7).
 - **GND:** single star at (96, 112). Bottom bus y = 116.5 from x = 2.5 to x = 170; left spine x = 2.5 up to top lane y = 2.6 (feeds microSD/GPS/C6–C9 ground rails at x = 38.9); GND lane y = 58.8 from x = 59 (J8) to x = 171 (MS GND/CSB) connects spine x = 96 via the vertical (96, 58.8)→(96, 87.2), BlackPill GND, E22 GND (via x = 123), BMI088, INA219 GND/A0/A1. The generator checks that every non-stub GND segment reaches the star.
 - **I2C1:** PB8/PB9 exit right to x = 100.3 / 101.0 and run on lanes y = 57.3 / 58.0 with junction dots at BMI088 (x = 128.4/129.2), INA219 (x = 140/143) and MS5611 (x = 165/168).
@@ -90,11 +93,11 @@ control/user-I/O nets (H10) are short labelled stubs (PB0, PB7, PA0 tags) with t
 - **USART/E22:** PA9/PA10 left pins route via x = 73.2/74.0 to GPS RXD/TXD; PA2/PA3/PB4/PB5/PB6 right pins route in the x = 100.6–103.6 corridor to E22 RXD/TXD/M0/M1/AUX.
 - **PA4 divider:** DC131 OUT+ (switched 2S) is already at R1 top y = 95.5; R1 bottom joins R2 top at node (126.5, 105.5); PA4 (right pin i14, y = 42.56) routes x = 105.5 → y = 63 → x = 94.5 → y = 94.4 → x = 123.5 → node; C10 top connects to the node at y = 105.5 and C10/R2 bottoms return to the GND bus.
 - **Bundling:** twist each power pair (2S, 5 V, GND); keep I2C/SPI/UART flat or as twisted triplets clear of the L7805 heatsink and the RF coax. RF coax is a short direct pigtail from E22 SMA-K along x = 128 / y = 2.5 to the top-edge SMA-J bulkhead; never bundle it with power or switching wires.
-- **Decoupling at the pins:** C1/C2/C3 at L7805; C4/C5 at E22 VCC; C6/C7 at microSD; C8/C9 at GPS; C10 across R2 at PA4.
+- **Decoupling at the pins:** C1/C2/C3 at L7805; C4/C5 at E22 VCC; C6 (x = 6.75) and C7 (x = 11.75) share the continuous GND rail y = 33.2; C8/C9 at GPS; C10 across R2 at PA4.
 
 ## Clearance / conflict checks
 
-- Generator self-check (runs before writing the SVG): 31 boxes (including INA219 VIN+/VIN− terminal bodies and the SMA-J bulkhead), 0 overlaps, all inside 180 × 120 mm, 7 holes clear by ≥ 2.1 mm, and all non-stub GND segments connected to the star at (96, 112). Any violation exits non-zero.
+- Generator self-check (runs before writing the SVG): 31 boxes (including INA219 VIN+/VIN− terminal bodies and the SMA-J bulkhead), 0 overlaps, all inside 180 × 120 mm, 7 holes clear by ≥ 2.1 mm, all non-stub GND segments connected to the star at (96, 112), no wire segment inside an INA219 terminal body, and no schedule line wider than its column. Any violation exits non-zero without writing the SVG.
 - 2S holder is the largest body (4–82, 74–114); DC131 (4–40, 34–48), BMS (4–40, 52–70) and microSD/GPS/J8 sit above it with ≥ 2 mm gaps.
 - L7805 heatsink (98–128, 64–86) clears BMS (x ≤ 40), holder (x ≤ 82) and the INA219 body (x = 131) by 3 mm; the INA219 screw-terminal bodies overhang to x = 129.4, still leaving 1.4 mm to the heatsink right edge (included in the 31-box self-check). TO-220 body and pins stay inside the heatsink/board outline. C1–C3 are below the heatsink (y ≥ 89).
 - BlackPill (78–99, 4–57) and E22 (104–126, 4–32) are separated by 5 mm; MS5611 (156–178, 4–26) clears BMI088 (131–155, 30–56) and the right margin.

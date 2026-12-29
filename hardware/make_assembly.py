@@ -472,15 +472,15 @@ wire([(101, 93), (101, 93.4), (96, 93.4)], C_GND, 1.3)
 wire([(108, 86), (108, 87.2), (96, 87.2), (96, 116.5)], C_GND, 1.6)
 wire([(112, 86), (112, 89)], C_5V, 1.6)
 wire([(112, 86.6), (118.5, 86.6), (118.5, 89)], C_5V, 1.4)
-wire([(112, 86.6), (129.2, 86.6), (129.2, 88.5), (130.9, 88.5)], C_5V, 1.8)
+wire([(112, 86.6), (130.15, 86.6), (130.15, 87.4)], C_5V, 1.8)
 dot(112, 86.6, C_5V)
 dot(118.5, 86.6, C_5V)
 wire([(112, 93), (112, 93.4), (96, 93.4)], C_GND, 1.3)
 wire([(118.5, 92), (118.5, 93.4), (112, 93.4)], C_GND, 1.3)
 
 # ---- H3: 5 V bus from INA219 VIN−; branches to BlackPill, E22, microSD, GPS
-wire([(130.9, 91.9), (130.2, 91.9), (130.2, 61.5), (103.3, 61.5)], C_5V, 2.2)
-dot(130.9, 91.9, C_5V)
+wire([(129.4, 91.9), (129.05, 91.9), (129.05, 61.5), (103.3, 61.5)], C_5V, 2.2)
+dot(129.4, 91.9, C_5V)
 wire([(99, bp_y[19]), (103.3, bp_y[19]), (103.3, 61.5)], C_5V, 1.8)
 dot(103.3, 61.5, C_5V)
 # BlackPill 5V left i0 → top lane → microSD VCC / C6-C7 / GPS VCC / C8-C9
@@ -595,8 +595,7 @@ wire([(96, 116.5), (2.5, 116.5), (2.5, 2.6), (38.9, 2.6), (38.9, 33.2)], C_GND, 
 wire([(32, 28), (32, 33.2)], C_GND, 1.3)
 wire([(6.75, 32.5), (6.75, 33.2)], C_GND, 1.1)
 wire([(11.75, 32.5), (11.75, 33.2)], C_GND, 1.1)
-wire([(6.75, 33.2), (2.5, 33.2)], C_GND, 1.3)
-wire([(11.75, 33.2), (38.9, 33.2)], C_GND, 1.3)
+wire([(2.5, 33.2), (38.9, 33.2)], C_GND, 1.3)
 # GPS GND rail y=23.2
 wire([(49, 18), (49, 23.2)], C_GND, 1.3)
 wire([(38.9, 23.2), (53.5, 23.2)], C_GND, 1.4)
@@ -684,26 +683,31 @@ bg.append(text(sx + 12, sy + 18, "Harness schedule — net labels and colour cla
                size=9.2, fill=INK, weight="bold"))
 sched = [
     ("H1", "2S pack", "holder B−/B1/B+ → BMS B−/B1/B+ (drawn)"),
-    ("H2", "switched 2S", "BMS P± → DC131 IN±; OUT+ → L7805 IN + C1 + R1 top; OUT− → star GND (drawn)"),
-    ("H3", "5 V rail", "L7805 OUT → C2/C3 → INA219 VIN+→VIN− → 5 V bus → BlackPill 5V, E22 VCC (C4/C5), microSD VCC (C6/C7), GPS VCC (C8/C9) (drawn)"),
-    ("H4", "3.3 V rail", "BlackPill 3V3 → BMI088 VDD/VDDIO/SDO, MS5611 VCC/PS (SDO NC), INA219 VCC, buzzer VCC (drawn)"),
-    ("H5", "I2C1", "PB8 SCL / PB9 SDA → BMI088 P2 SCK/SDI, MS5611, INA219; BMI088 CS + GPIO5 → 3V3 straps, SDO → 3V3; A0/A1 → GND (drawn; verify flyer)"),
-    ("H6", "SPI2", "PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD CS/SCK/MISO/MOSI (drawn; verify 74LVC125A)"),
-    ("H7", "USART1 GPS", "PA9 TX → GPS RXD; GPS TXD → PA10 RX; PPS NC (drawn)"),
-    ("H8", "USART2 + E22 ctrl", "PA2 TX → E22 RXD; E22 TXD → PA3 RX; PB4 M0, PB5 M1, PB6 AUX (drawn)"),
-    ("H9", "SWD", "PA13 SWDIO, PA14 SWCLK, NRST → J8; J8 GND → star bus; 3V3 VAPP NC (drawn)"),
-    ("H10", "user I/O", "PB0 → 330 Ω → D1 LED → GND; PB7 → buzzer I/O; PA0 → KEY → GND; buzzer VCC → 3V3 (net labels)"),
-    ("H11", "PA4 divider", "DC131 OUT+ → R1 20 kΩ → PA4 node → R2 10 kΩ → GND; C10 100 nF node→GND; PA4 trace → node (drawn)"),
-    ("H12", "GND / offline", "single star at L7805 GND / BMS P−; bottom bus + left/top spines; TP4056 ×3 offline only; PA5 free"),
+    ("H2", "switched 2S", "BMS P± → DC131 IN±; OUT+ → L7805 IN + C1 + R1; OUT− → star (drawn)"),
+    ("H3", "5 V rail", "L7805 OUT → C2/C3 → INA VIN+→VIN− → 5 V bus → BlackPill/E22/SD/GPS (drawn)"),
+    ("H4", "3.3 V rail", "BlackPill 3V3 → BMI VDD/VDDIO/SDO/CS/GPIO5, MS5611 VCC/PS, INA VCC, buzzer (drawn)"),
+    ("H5", "I2C1", "PB8/PB9 → BMI, MS5611, INA SCL/SDA; BMI CS+GPIO5→3V3; A0/A1→GND (drawn)"),
+    ("H6", "SPI2", "PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD (drawn; verify 74LVC125A)"),
+    ("H7", "USART1 GPS", "PA9→GPS RXD, GPS TXD→PA10; PPS NC (drawn)"),
+    ("H8", "USART2 + E22 ctrl", "PA2→RXD, PA3←TXD, PB4 M0, PB5 M1, PB6 AUX (drawn)"),
+    ("H9", "SWD", "PA13 SWDIO, PA14 SWCLK, NRST → J8; J8 GND → star; 3V3 VAPP NC (drawn)"),
+    ("H10", "user I/O", "PB0→330 Ω→LED→GND; PB7→buzzer I/O; PA0→KEY→GND; buzzer VCC→3V3 (stubs)"),
+    ("H11", "PA4 divider", "DC131 OUT+→R1→PA4 node→R2→GND; C10 node→GND; PA4 trace→node (drawn)"),
+    ("H12", "GND / offline", "star (96,112); GND bus/spines; TP4056×3 offline; PA5 free; SD card taped"),
 ]
 col_w = 408
+SCHED_ERRORS = []
 for i, (ref, title, desc) in enumerate(sched):
     c, r = divmod(i, 6)
     cx = sx + 12 + c * col_w
     cy = sy + 38 + r * 17.2
     bg.append(rect(cx, cy - 9, 24, 12, fill=C_GPIO, stroke=C_GPIO, sw=0.6, rx=2))
     bg.append(text(cx + 12, cy, ref, size=6.4, fill="#ffffff", weight="bold", anchor="middle"))
-    bg.append(text(cx + 29, cy, f"{title}: {desc}", size=6.0, fill=BODY))
+    line_txt = f"{title}: {desc}"
+    bg.append(text(cx + 29, cy, line_txt, size=6.0, fill=BODY))
+    tw = len(line_txt) * 6.0 * 0.62
+    if cx + 29 + tw > cx + col_w - 6:
+        SCHED_ERRORS.append(f"schedule {ref} text overflows column: {tw:.0f}px > {col_w - 35}px")
 
 bg.append(text(44, 1154, "Pads: open circle = header pin / module pad; ring = M3 mounting hole. "
                          "RF coax is a direct SMA pigtail; keep the antenna clear of metal. "
@@ -916,7 +920,29 @@ def _check_gnd():
     return errs
 
 
-LAYOUT_ERRORS = _check_layout() + _check_gnd()
+TERMINAL_BOXES = [("VIN+", 129.4, 87.4, 1.5, 2.2), ("VIN-", 129.4, 90.8, 1.5, 2.2)]
+
+
+def _seg_inside_box(x1, y1, x2, y2, bx_, by_, bw_, bh_, eps=0.03):
+    """True if an orthogonal wire segment passes through the strict interior of a box."""
+    ix1, iy1, ix2, iy2 = bx_ + eps, by_ + eps, bx_ + bw_ - eps, by_ + bh_ - eps
+    if abs(y1 - y2) <= eps:  # horizontal
+        return iy1 < y1 < iy2 and max(x1, x2) > ix1 and min(x1, x2) < ix2
+    if abs(x1 - x2) <= eps:  # vertical
+        return ix1 < x1 < ix2 and max(y1, y2) > iy1 and min(y1, y2) < iy2
+    return False
+
+
+def _check_wire_terminals():
+    errs = []
+    for name, tx, ty, tw, th in TERMINAL_BOXES:
+        for x1, y1, x2, y2, col, stub in SEGMENTS:
+            if _seg_inside_box(x1, y1, x2, y2, tx, ty, tw, th):
+                errs.append(f"wire ({x1},{y1})-({x2},{y2}) crosses INA terminal {name}")
+    return errs
+
+
+LAYOUT_ERRORS = _check_layout() + _check_gnd() + _check_wire_terminals() + SCHED_ERRORS
 
 # ================================================================ ASSEMBLE
 svg = [
@@ -939,11 +965,11 @@ svg = [
     '</svg>',
 ]
 
-out = Path(__file__).resolve().parent / "assembly.svg"
-out.write_text("\n".join(svg) + "\n", encoding="utf-8")
-print(f"wrote {out} ({out.stat().st_size} bytes)")
 print(f"layout check: {len(MODULE_BOXES)} boxes, {len(HOLES)} holes, {len(LAYOUT_ERRORS)} problems")
 for e in LAYOUT_ERRORS:
     print("  !", e)
 if LAYOUT_ERRORS:
     raise SystemExit(1)
+out = Path(__file__).resolve().parent / "assembly.svg"
+out.write_text("\n".join(svg) + "\n", encoding="utf-8")
+print(f"wrote {out} ({out.stat().st_size} bytes)")
