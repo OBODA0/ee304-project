@@ -1,4 +1,0 @@
-- issue: #64 — Draw the hardware schematic and final pin/wiring table
-- owner: @OBODA0  (started 2026-12-29)
-- files: hardware/schematic.svg, hardware/wiring.md, hardware/make_schematic.py, claims/64-hardware-schematic.md
-- release: deleted in the PR that closes #64
