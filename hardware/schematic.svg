@@ -68,18 +68,10 @@
 <text x="54" y="332" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">cell taps B− / B1 / B+</text>
 <text x="54" y="347" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">protected 6.0–8.4 V out (P+ / P−)</text>
 <text x="54" y="362" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">over-charge · over-discharge · short</text>
-<text x="100" y="281" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">B+</text>
-<text x="220" y="281" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">B−</text>
-<text x="100" y="381" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">P+</text>
-<text x="220" y="381" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">P−</text>
 <rect x="40" y="424" width="250" height="84" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
 <text x="54" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.4" fill="#0f172a" text-anchor="start" font-weight="bold">DC131 DPST — arm / master switch</text>
 <text x="54" y="466" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">6 A DPST · 0 µA cutoff when off</text>
 <text x="54" y="481" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">protected 2S + in → switched 2S + out</text>
-<text x="100" y="416" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">IN+</text>
-<text x="220" y="416" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">IN−</text>
-<text x="100" y="502" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">OUT+</text>
-<text x="220" y="502" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.2" fill="#dc2626" text-anchor="middle">OUT−</text>
 <rect x="40" y="545" width="250" height="130" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
 <text x="54" y="567" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.4" fill="#0f172a" text-anchor="start" font-weight="bold">L7805 — 5 V linear regulator</text>
 <text x="54" y="587" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">TO-220 + heatsink · ~2.5 W peak</text>
@@ -102,7 +94,7 @@
 <text x="54" y="747" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.4" fill="#0f172a" text-anchor="start" font-weight="bold">INA219 — 5 V bus monitor (high side)</text>
 <text x="54" y="767" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">VIN+ ← L7805 OUT (5.0 V)</text>
 <text x="54" y="782" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">VIN− → 5 V rail</text>
-<text x="54" y="797" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">VCC 3V3 · I2C1 0x40 (A0→GND)</text>
+<text x="54" y="797" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">VCC 3V3 · I2C1 0x40 (A0,A1→GND)</text>
 <text x="54" y="812" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">optional 2nd INA219 0x41 (A0→3V3)</text>
 <text x="54" y="827" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#334155" text-anchor="start">1 mA max · shunt on breakout</text>
 <rect x="40" y="920" width="480" height="76" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
@@ -293,10 +285,10 @@
 <polyline points="552,348 580,348" fill="none" stroke="#ea580c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="770,348 860,348" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="770,348 860,348" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="820,348 820,492 1367,492 1367,150" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="820,348 820,492 1367,492 1367,150" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1367,150 1404,150" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1367,150 1404,150" fill="none" stroke="#1d4ed8" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="820,348 820,492 1367,492 1367,166" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="820,348 820,492 1367,492 1367,166" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1367,166 1404,166" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1367,166 1404,166" fill="none" stroke="#1d4ed8" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1367,372 1404,372" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1367,372 1404,372" fill="none" stroke="#1d4ed8" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1260,182 1404,182" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -361,8 +353,10 @@
 <polyline points="1000,762 982,762" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1760,704 1740,704" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="1760,704 1740,704" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="340,815 350,815 350,835 340,835" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="340,815 350,815 350,835 340,835" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,815 350,815 350,855 340,855" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,815 350,815 350,855 340,855" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,835 350,835" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,835 350,835" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="340,755 346,755" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="340,755 346,755" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="340,775 346,775" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
@@ -481,6 +475,7 @@
 <text x="331" y="798.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">SDA</text>
 <text x="331" y="818.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">A0</text>
 <text x="331" y="838.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">GND</text>
+<text x="331" y="858.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">A1</text>
 <text x="761" y="435.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.6" fill="#334155" text-anchor="end">SWDIO</text>
 <text x="761" y="453.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.6" fill="#334155" text-anchor="end">SWCLK</text>
 <text x="761" y="471.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.6" fill="#334155" text-anchor="end">NRST</text>
@@ -507,7 +502,7 @@
 <text x="1251" y="395.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">PB6 · AUX</text>
 <text x="1251" y="413.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">PB0 · LED</text>
 <text x="1251" y="430.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">PB7 · BUZ</text>
-<text x="1413" y="153.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="start">VCC</text>
+<text x="1413" y="169.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="start">VCC</text>
 <text x="1413" y="185.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="start">SCL</text>
 <text x="1413" y="203.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="start">SDA</text>
 <text x="1675" y="173.2" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="8.8" fill="#334155" text-anchor="end">SDO</text>
@@ -556,6 +551,7 @@
 <circle cx="1836" cy="878" r="3.4" fill="#334155" stroke="#ffffff" stroke-width="1.2"/>
 <circle cx="1836" cy="942" r="3.4" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
 <circle cx="1796" cy="942" r="3.4" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="350" cy="835" r="3.4" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
 <line x1="220" y1="516" x2="220" y2="525" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="211" y1="525" x2="229" y2="525" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="214" y1="529" x2="226" y2="529" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
@@ -564,10 +560,10 @@
 <line x1="201" y1="701" x2="219" y2="701" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="204" y1="705" x2="216" y2="705" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="207" y1="709" x2="213" y2="709" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-<line x1="350" y1="835" x2="350" y2="844" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-<line x1="341" y1="844" x2="359" y2="844" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-<line x1="344" y1="848" x2="356" y2="848" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-<line x1="347" y1="852" x2="353" y2="852" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="350" y1="855" x2="350" y2="864" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="341" y1="864" x2="359" y2="864" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="344" y1="868" x2="356" y2="868" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="347" y1="872" x2="353" y2="872" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="846" y1="205" x2="846" y2="214" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="837" y1="214" x2="855" y2="214" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="840" y1="218" x2="852" y2="218" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
@@ -632,6 +628,7 @@
 <circle cx="340" cy="795" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="340" cy="815" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="340" cy="835" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<circle cx="340" cy="855" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="552" cy="348" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="552" cy="182" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="580" cy="348" r="2.8" fill="#ffffff" stroke="#ea580c" stroke-width="1.4"/>
@@ -663,7 +660,7 @@
 <circle cx="770" cy="432" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="770" cy="450" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="770" cy="468" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
-<circle cx="1404" cy="150" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+<circle cx="1404" cy="166" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="1404" cy="182" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="1404" cy="200" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
 <circle cx="1684" cy="260" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>

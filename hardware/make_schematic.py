@@ -257,19 +257,11 @@ box(40, 290, 250, 96, "2S BMS — mandatory (5–10 A)",
     ["cell taps B− / B1 / B+", "protected 6.0–8.4 V out (P+ / P−)",
      "over-charge · over-discharge · short"],
     tfont=11.4, lstart=42, lstep=15, lsize=9.0)
-elems.append(text(100, 281, "B+", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(220, 281, "B−", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(100, 381, "P+", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(220, 381, "P−", size=8.2, fill=C_PWR, anchor="middle"))
 
 # DC131
 box(40, 424, 250, 84, "DC131 DPST — arm / master switch",
     ["6 A DPST · 0 µA cutoff when off", "protected 2S + in → switched 2S + out"],
     tfont=11.4, lstart=42, lstep=15, lsize=9.0)
-elems.append(text(100, 416, "IN+", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(220, 416, "IN−", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(100, 502, "OUT+", size=8.2, fill=C_PWR, anchor="middle"))
-elems.append(text(220, 502, "OUT−", size=8.2, fill=C_PWR, anchor="middle"))
 
 # L7805
 box(40, 545, 250, 130, "L7805 — 5 V linear regulator",
@@ -293,10 +285,10 @@ elems.append(text(330, 473, "C1 on IN · C2/C3 on L7805 OUT", size=8.4, fill=MUT
 # INA219
 box(40, 725, 300, 160, "INA219 — 5 V bus monitor (high side)",
     ["VIN+ ← L7805 OUT (5.0 V)", "VIN− → 5 V rail",
-     "VCC 3V3 · I2C1 0x40 (A0→GND)", "optional 2nd INA219 0x41 (A0→3V3)",
+     "VCC 3V3 · I2C1 0x40 (A0,A1→GND)", "optional 2nd INA219 0x41 (A0→3V3)",
      "1 mA max · shunt on breakout"],
     tfont=11.4, lstart=42, lstep=15, lsize=9.0)
-for py, lab in [(755, "VCC"), (775, "SCL"), (795, "SDA"), (815, "A0"), (835, "GND")]:
+for py, lab in [(755, "VCC"), (775, "SCL"), (795, "SDA"), (815, "A0"), (835, "GND"), (855, "A1")]:
     pinlabel(340, py, lab, "right", size=8.8)
 
 # power notes
@@ -348,7 +340,7 @@ box(1404, 124, 280, 185, "BMI088 Shuttle 3.0 — IMU",
      "wake: 7C=00 · 7D=04 · 41=03", "SDO → 3V3 = 0x69 (low → 0x68)",
      "CS/GPIO5 straps: verify I2C"],
     tfont=11.0, lstart=44, lstep=14.2, lsize=8.7, tx=1472)
-for py, lab in [(150, "VCC"), (182, "SCL"), (200, "SDA")]:
+for py, lab in [(166, "VCC"), (182, "SCL"), (200, "SDA")]:
     pinlabel(1404, py, lab, "left", size=8.8)
 pinlabel(1684, 170, "SDO", "right", size=8.8)
 pinlabel(1684, 260, "GND", "right", size=8.8)
@@ -488,8 +480,8 @@ elems.append(text(300, 897, "5 V rail → modules / LDO", size=8.6, fill=C_5V, a
 
 # ---- 3.3 V rail
 wire([(770, 348), (860, 348)], C_3V3, 2.2)          # LDO OUT -> BlackPill 3V3
-wire([(820, 348), (820, 492), (1367, 492), (1367, 150)], C_3V3, 2.2)  # -> sensors bus
-wire([(1367, 150), (1404, 150)], C_3V3, 2.0)       # BMI088 VCC
+wire([(820, 348), (820, 492), (1367, 492), (1367, 166)], C_3V3, 2.2)  # -> sensors bus
+wire([(1367, 166), (1404, 166)], C_3V3, 2.0)       # BMI088 VCC
 wire([(1367, 372), (1404, 372)], C_3V3, 2.0)       # MS5611 VCC
 elems.append(text(1000, 484, "3.3 V rail → sensors (3V3 tags: INA219, buzzer)", size=8.6, fill=C_3V3))
 
@@ -537,8 +529,9 @@ wire([(646, 668), (628, 668)], C_GND, 1.8)          # E22 GND -> symbol
 wire([(646, 880), (628, 880)], C_GND, 1.8)          # microSD GND -> symbol
 wire([(1000, 762), (982, 762)], C_GND, 1.8)         # GPS GND -> symbol
 wire([(1760, 704), (1740, 704)], C_GND, 1.8)        # buzzer GND -> symbol
-# INA219 A0 tied to GND pin -> single ground symbol (address 0x40)
-wire([(340, 815), (350, 815), (350, 835), (340, 835)], C_GND, 1.8)
+# INA219 A0 + A1 tied to GND pin -> single ground symbol (address 0x40)
+wire([(340, 815), (350, 815), (350, 855), (340, 855)], C_GND, 1.8)
+wire([(340, 835), (350, 835)], C_GND, 1.8)
 # INA219 right-side tags
 wire([(340, 755), (346, 755)], C_3V3, 1.8)
 wire([(340, 775), (346, 775)], C_I2C, 1.8)
@@ -582,11 +575,12 @@ dot(1796, 878, C_PWR)
 dot(1836, 878, C_GPIO)
 dot(1836, 942, C_GND)
 dot(1796, 942, C_GND)
+dot(350, 835, C_GND)
 
 # ground symbols
 gnd(220, 516)                # DC131 OUT- return
 gnd(210, 692)                # L7805 GND
-gnd(350, 835)                # INA219 A0 + GND (0x40)
+gnd(350, 855)                # INA219 A0 + A1 + GND (0x40)
 gnd(846, 205)                # BlackPill GND pin
 gnd(660, 524)                # ST-LINK GND
 gnd(1698, 260)               # BMI088 GND
@@ -603,7 +597,7 @@ gnd(1740, 704)               # buzzer GND
 for px, py in [(100, 252), (220, 252), (100, 290), (220, 290), (100, 386), (220, 386),
                (100, 424), (220, 424), (100, 508), (220, 508), (100, 545), (120, 675),
                (210, 675), (120, 725), (120, 885), (340, 755), (340, 775), (340, 795),
-               (340, 815), (340, 835), (552, 348), (552, 182)]:
+               (340, 815), (340, 835), (340, 855), (552, 348), (552, 182)]:
     pin(px, py, "auto", C_PWR if px < 300 and py < 700 else BODY)
 pin(580, 348, "left", C_5V)   # LDO IN
 pin(770, 348, "right", C_3V3)  # LDO OUT
@@ -615,7 +609,7 @@ for py in [182, 200, 217, 235, 252, 270, 287, 305, 322, 340, 357, 375, 392, 410,
     pin(1260, py, "right")
 for py in [432, 450, 468]:
     pin(770, py, "right")
-for py in [150, 182, 200, 260]:
+for py in [166, 182, 200, 260]:
     pin(1404 if py != 260 else 1684, py, "left" if py != 260 else "right")
 for py in [372, 410, 430]:
     pin(1404, py, "left")
