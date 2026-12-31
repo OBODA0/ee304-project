@@ -1,0 +1,4 @@
+- issue: #78 — Add EasyEDA payload carrier schematic, PCB layout, and routing package
+- owner: @tulinem4  (started 2026-12-31 11:39)
+- files: hardware/easyeda/Payload_Carrier.sch, hardware/easyeda/Payload_Carrier.brd, hardware/easyeda/Payload_Carrier_Schematic_Preview.png, hardware/easyeda/Payload_Carrier_PCB_Preview.png, hardware/easyeda/Payload_Carrier_Sema_ve_PCB_Onizleme.pdf, hardware/easyeda/ERC_DRC_Dogrulama_Raporu.txt, claims/78-easyeda-payload-carrier.md
+- release: deleted in the PR that closes #78
