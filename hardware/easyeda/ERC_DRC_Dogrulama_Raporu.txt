@@ -1,0 +1,21 @@
+==============================================================================
+AUTOMATED ERC & DRC VERIFICATION REPORT (PARSED FROM .SCH AND .BRD XML)
+==============================================================================
+Schematic Parts     : 27
+Board Elements      : 27
+Total Verified Nets : 30 (SCH <-> BRD 100% Match)
+Total Copper Tracks : 221
+Total Vias          : 13
+Unrouted Airwires   : 0
+Short-Circuit Count : 0
+ERC/DRC Errors      : 0
+
+STATUS: 100% PASS — ZERO ERC ERRORS, ZERO DRC SHORTS, ZERO UNROUTED AIRWIRES!
+
+MECHANICAL & HARDWARE ALERTS:
+  [!] Bosch BMI088 Shuttle Board 3.0 uses 1.27 mm pin pitch (NOT 2.54 mm)!
+      -> On a custom 2-layer PCB (.brd), this footprint fits 1:1 directly.
+      -> On a 2.54 mm pertinaks (perfboard), use a 1.27mm-to-2.54mm adapter!
+  [!] TO-220 5V Regulator (U_REG) fits BOTH ST L4940V5 (1.5A LDO) and L7805.
+      Mount an aluminum TO-220 heatsink facing the bottom board edge!
+  [!] J_SWD has ONLY 3 pins (SWDIO, SWCLK, GND) — ST-LINK 3.3V intentionally omitted.
