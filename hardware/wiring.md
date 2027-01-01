@@ -79,7 +79,7 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 | `L7805_OUT_5V` | L7805 · OUT (pin 3) | INA219 · VIN+ | 5.0 V | TO-220 + heatsink; C2 100 µF + C3 0.1 µF from OUT to GND, close to pins |
 | `5V_RAIL` | INA219 · VIN− | 5 V rail → BlackPill · 5V pin; E22 · VCC; microSD · VCC; GPS · VCC | 5.0 V | high-side shunt monitor; 754.6 mA peak; decoupling at each module (C4–C9) |
 | `L7805_GND` | L7805 · GND (pin 2) | star GND | 0 V | TO-220 tab → heatsink (not a signal ground) |
-| `3V3_RAIL` | BlackPill · 3V3 pin (onboard 250 mA LDO OUT) | BMI088 · VDD + VDDIO; MS5611 · VCC; INA219 · VCC; buzzer · VCC | 3.3 V | 37.3 mA typ / 72.6 mA peak = 29 % of 250 mA |
+| `3V3_RAIL` | BlackPill · 3V3 pin (onboard 250 mA LDO OUT) | BMI088 · VDD + VDDIO; MS5611 · VCC; INA219 · VCC; buzzer · VCC; LED1 + LED2 (via 330 Ω each) | 3.3 V | 37.3 mA typ / 72.6 mA peak (blueprint) = 29 % of 250 mA; + ~4.5 mA for LED2 → 41.8 / 77.1 mA = 31 % |
 | `GND` (common) | all module GND pins, BlackPill GND, ST-LINK GND, INA219 GND, divider bottom, LED1 and LED2 cathodes, buzzer GND | star GND | 0 V | star at L7805 GND pin / BMS P−; TP4056 chargers share no pack ground |
 
 ### 5 V module power pins and decoupling (explicit pin rows)
