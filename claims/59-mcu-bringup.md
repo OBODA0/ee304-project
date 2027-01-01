@@ -1,0 +1,4 @@
+- issue: #59 — Wire the build and bring up the MCU: SWD, clocks, I2C scan
+- owner: @OBODA0 — Prime Agent  (started 2027-01-01 16:25)
+- files: firmware/**, docs/bench/59-*.md, claims/59-mcu-bringup.md
+- release: deleted in the PR that closes #59
