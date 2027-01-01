@@ -6,6 +6,7 @@
 #include "usart.h"
 #include "led.h"
 #include "i2c.h"
+#include "ms5611.h"
 
 /* Diagnostic slots for bench testing without a serial console: read over SWD. */
 volatile uint32_t g_clock_rc;
@@ -14,6 +15,11 @@ volatile uint32_t g_scan_addrs[8];
 volatile uint32_t g_scan_count;
 volatile uint32_t g_scan_errors;
 volatile uint32_t g_scan_done;
+volatile uint32_t g_ms_status;
+volatile int32_t  g_ms_press_pa;
+volatile int32_t  g_ms_temp_c_x100;
+volatile uint32_t g_ms_reads;
+volatile uint32_t g_ms_errors;
 
 int main(void)
 {
@@ -69,8 +75,14 @@ int main(void)
     usart1_putu((uint32_t)found);
     usart1_puts(" (expect 0x19, 0x69, 0x77, 0x40)\n");
 
+    g_ms_status = (uint32_t)ms5611_init();
+    usart1_puts("ms5611 init: ");
+    usart1_putu(g_ms_status);
+    usart1_puts("\n");
+
     uint32_t last_breath = millis();
     uint32_t last_beat = millis();
+    uint32_t last_sensor = millis();
     uint16_t duty = 0U;
     int dir = 1;
 
@@ -99,6 +111,22 @@ int main(void)
             usart1_puts("t=");
             usart1_putu(now);
             usart1_puts(" ms\n");
+        }
+
+        if ((uint32_t)(now - last_sensor) >= 1000U) {
+            int32_t p = 0;
+            int32_t t = 0;
+            int rc;
+
+            last_sensor = now;
+            rc = ms5611_read(&p, &t);
+            if (rc == 0) {
+                g_ms_press_pa = p;
+                g_ms_temp_c_x100 = t;
+                g_ms_reads++;
+            } else {
+                g_ms_errors++;
+            }
         }
     }
 }

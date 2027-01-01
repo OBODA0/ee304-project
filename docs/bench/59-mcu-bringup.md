@@ -85,4 +85,7 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
 - 2027-01-01 — clock: HSE 25 MHz + PLL locked, SYSCLK 100 MHz (RCC register read over SWD);
   SysTick 1 ms; LED PWM (TIM3) running; flash/readback verified over SWD.
 - I2C1 scan with INA219 + GY-63 MS5611 attached: found `0x40` and `0x77`, 0 bus errors.
+- GY-63 read: PROM CRC ok; temperature 22.6 °C; **chip is an MS5607** (MS5611 math gives ~450 hPa,
+  MS5607 math gives ~902 hPa) — firmware auto-detects by pressure plausibility.
+- Stream: `python3 firmware/bench/stream_ms5611.py` (OpenOCD telnet, polls RAM over SWD at 1 Hz).
 - BMI088 not yet delivered — deferred.

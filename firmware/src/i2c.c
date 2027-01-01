@@ -116,3 +116,75 @@ void i2c1_recover(void)
     }
     i2c1_init();
 }
+
+int i2c1_write(uint8_t addr, const uint8_t *buf, uint16_t len)
+{
+    wait_bus_free();
+
+    I2C1->CR1 |= I2C_CR1_START;
+    if (wait_flag(I2C_SR1_SB) != 0) {
+        I2C1->CR1 |= I2C_CR1_STOP;
+        return -1;
+    }
+    (void)I2C1->SR1;
+    I2C1->DR = (uint32_t)((uint32_t)addr << 1);       /* write direction */
+
+    if (wait_flag(I2C_SR1_ADDR) != 0) {
+        I2C1->CR1 |= I2C_CR1_STOP;
+        return -1;
+    }
+    (void)I2C1->SR2;
+
+    for (uint16_t i = 0U; i < len; i++) {
+        if (wait_flag(I2C_SR1_TXE) != 0) {
+            I2C1->CR1 |= I2C_CR1_STOP;
+            return -1;
+        }
+        I2C1->DR = (uint32_t)buf[i];
+    }
+    if (wait_flag(I2C_SR1_BTF) != 0) {
+        I2C1->CR1 |= I2C_CR1_STOP;
+        return -1;
+    }
+    I2C1->CR1 |= I2C_CR1_STOP;
+    wait_bus_free();
+    return 0;
+}
+
+int i2c1_read(uint8_t addr, uint8_t *buf, uint16_t len)
+{
+    if (len == 0U) {
+        return 0;
+    }
+
+    wait_bus_free();
+
+    I2C1->CR1 |= I2C_CR1_ACK;
+    I2C1->CR1 |= I2C_CR1_START;
+    if (wait_flag(I2C_SR1_SB) != 0) {
+        I2C1->CR1 |= I2C_CR1_STOP;
+        return -1;
+    }
+    (void)I2C1->SR1;
+    I2C1->DR = (uint32_t)(((uint32_t)addr << 1) | 1U); /* read direction */
+
+    if (wait_flag(I2C_SR1_ADDR) != 0) {
+        I2C1->CR1 |= I2C_CR1_STOP;
+        return -1;
+    }
+    (void)I2C1->SR2;
+
+    for (uint16_t i = 0U; i < len; i++) {
+        if (i == (uint16_t)(len - 1U)) {
+            I2C1->CR1 &= ~I2C_CR1_ACK;                /* NACK the last byte */
+        }
+        if (wait_flag(I2C_SR1_RXNE) != 0) {
+            I2C1->CR1 |= I2C_CR1_STOP;
+            return -1;
+        }
+        buf[i] = (uint8_t)I2C1->DR;
+    }
+    I2C1->CR1 |= I2C_CR1_STOP;
+    wait_bus_free();
+    return 0;
+}
