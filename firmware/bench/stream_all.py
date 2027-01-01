@@ -24,8 +24,8 @@ ELF = os.path.join(HERE, "..", "build", "all_test.elf")
 
 CHIP_NAMES = {0: "?", 1: "MS5611", 2: "MS5607"}
 
-HEADER = ("time      up   fix sats          lat           lon   alt_m  press_hPa "
-          "temp_C  chip     bus_mV    mA   gga  bad  err")
+HEADER = ("time      up   fix sats   nsv          lat           lon   alt_m  press_hPa "
+          "temp_C  chip     bus_mV    mA   gga  bad  err  ant")
 
 
 def load_symbols(elf):
@@ -99,7 +99,8 @@ def main():
             "g_gps_lat_e7", "g_gps_lon_e7", "g_gps_alt_cm", "g_gps_bad",
             "g_gps_last", "g_baro_press_pa", "g_baro_temp_c_x100",
             "g_baro_errors", "g_ina_bus_mv", "g_ina_ma",
-            "g_ina_errors", "g_uptime_s", "g_ms_chip"]
+            "g_ina_errors", "g_uptime_s", "g_ms_chip",
+            "g_ubx_numsv", "g_ubx_gpsfix", "g_ubx_ant_status", "g_ubx_ver"]
     missing = [n for n in need if n not in syms]
     if missing:
         raise SystemExit("missing symbols in %s: %s" % (ELF, ", ".join(missing)))
@@ -127,8 +128,12 @@ def main():
             now = datetime.now().strftime("%H:%M:%S")
             lat_s = "%+.7f" % (lat / 1e7) if lat else "-"
             lon_s = "%+.7f" % (lon / 1e7) if lon else "-"
-            print("%s %4d  %4d %4d  %12s %12s  %6.2f  %9.2f  %6.2f  %-7s  %6d  %4d  %4d %4d  %3d" % (
-                now, up, fix, sats, lat_s, lon_s, alt, press, temp, chip, mv, ma, gga, bad, err))
+            nsv = mdw(sock, syms["g_ubx_numsv"])
+            ufix = mdw(sock, syms["g_ubx_gpsfix"])
+            ant = mdw(sock, syms["g_ubx_ant_status"])
+            ant_s = {0: "init", 1: "?", 2: "OK", 3: "SHORT", 4: "OPEN"}.get(ant, "?")
+            print("%s %4d  %4d %4d  %4d %12s %12s  %6.2f  %9.2f  %6.2f  %-7s  %6d  %4d  %4d %4d  %3d  %-5s" % (
+                now, up, fix, sats, nsv, lat_s, lon_s, alt, press, temp, chip, mv, ma, gga, bad, err, ant_s))
             if show_nmea:
                 line = mdw_buf(sock, syms["g_gps_last"], 96).split(b"\0")[0].decode("ascii", "replace")
                 print("           NMEA: %s" % (line if line else "-"))
