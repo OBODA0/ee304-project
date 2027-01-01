@@ -102,4 +102,11 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
 - User I/O (`firmware/bench/io_test.c`, `read_io.py`): LED1 PB0 PWM breathing, LED2 PB1 solid,
   KEY PA0 switch to GND debounced — press counter incremented 0 → 9 → 12 over SWD (works).
   Buzzer on PB7 wired later (delayed); firmware drives PB7 steady HIGH in the beep window.
+- E22-400T30D-V2 (LoRa 1, payload): M0 PB4, M1 PB5, RXD PA2, TXD PA3, AUX PB6, VCC 5 V,
+  GND — `firmware/bench/e22_test.c`, read with `python3 firmware/bench/read_e22.py` over SWD.
+  AUX driven high by the module (pull-down check reads 1), AUX drops while switching to
+  configuration mode, `C1 00 09` answers 12 bytes, `AT+FWCODE=?` → `FWCODE=7453-0-24`.
+  Factory config: address 0x0000, netId 0, UART 9600 8N1, air rate 2.4 kbps, packet 240,
+  TX power 30 dBm (level0), channel 23 → 433.125 MHz, config `000000620017030000`.
+  LoRa 2 (ground station) and the air link test wait for the USB-TTL adapter and the 5 V rail.
 - BMI088 not yet delivered — deferred.
