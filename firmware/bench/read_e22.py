@@ -82,6 +82,9 @@ def main():
         stage = mdw(sock, syms["g_e22_stage"])
         aux = mdw(sock, syms["g_e22_aux_idle"])
         aux_low = mdw(sock, syms["g_e22_aux_seen_low"])
+        aux_pd = mdw(sock, syms["g_e22_aux_pd"])
+        aux_s0 = mdw(sock, syms["g_e22_aux_s0"])
+        aux_s1 = mdw(sock, syms["g_e22_aux_s1"])
         cfglen = mdw(sock, syms["g_e22_cfglen"])
         cfg_ok = mdw(sock, syms["g_e22_cfg_ok"])
         raw = mdw_buf(sock, syms["g_e22_cfgraw"], 12)
@@ -90,6 +93,8 @@ def main():
 
         print("stage            %d" % stage)
         print("AUX idle         %d   (dropped on mode change: %d)" % (aux, aux_low))
+        print("AUX pull-down    %d   (1 = module drives AUX)" % aux_pd)
+        print("AUX after M1=1   %d (1ms)  %d (6ms)" % (aux_s0, aux_s1))
         print("C1 00 09 reply   %d bytes  %s   ok=%d" % (cfglen, raw.hex(), cfg_ok))
         print("firmware         %r" % fw.split(b"\0")[0].decode("ascii", "replace"))
 

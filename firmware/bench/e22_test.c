@@ -22,6 +22,9 @@
 volatile uint32_t g_e22_stage;
 volatile uint32_t g_e22_aux_idle;     /* 1 if AUX read high */
 volatile uint32_t g_e22_aux_seen_low; /* 1 if AUX ever dropped during a mode change */
+volatile uint32_t g_e22_aux_pd;        /* AUX with pull-down: 1 = driven high */
+volatile uint32_t g_e22_aux_s0;        /* AUX samples after M1=1 */
+volatile uint32_t g_e22_aux_s1;
 volatile uint32_t g_e22_cfglen;       /* bytes received for C1 00 09 reply */
 volatile uint8_t  g_e22_cfgraw[16];
 volatile uint8_t  g_e22_cfg[9];
@@ -138,10 +141,21 @@ int main(void)
     delay_ms(100U);
     g_e22_aux_idle = aux_high() ? 1U : 0U;
 
+    /* AUX line-drive check: pull PB6 down. A powered module drives AUX
+     * push-pull (reads 1); a disconnected/floating pin reads 0. */
+    GPIOB->PUPDR = (GPIOB->PUPDR & ~(3U << (E22_AUX_PIN * 2U))) | (2U << (E22_AUX_PIN * 2U));
+    delay_ms(2U);
+    g_e22_aux_pd = aux_high() ? 1U : 0U;
+    GPIOB->PUPDR = (GPIOB->PUPDR & ~(3U << (E22_AUX_PIN * 2U))) | (1U << (E22_AUX_PIN * 2U));
+
     /* ---------- configuration mode ---------- */
     g_e22_stage = 1U;
     set_mode(0U, 1U);            /* M1 = 1, M0 = 0 -> configuration, 9600 8N1 */
-    delay_ms(30U);
+    delay_ms(1U);
+    g_e22_aux_s0 = aux_high() ? 1U : 0U;
+    delay_ms(5U);
+    g_e22_aux_s1 = aux_high() ? 1U : 0U;
+    delay_ms(25U);
     if (!aux_high()) {
         g_e22_aux_seen_low = 1U;
     }
@@ -149,15 +163,21 @@ int main(void)
     usart2_flush();
 
     g_e22_stage = 2U;
-    usart2_putc(0xC1U);
-    usart2_putc(0x00U);
-    usart2_putc(0x09U);
-
     uint8_t raw[16];
     for (int i = 0; i < 16; i++) {
         raw[i] = 0U;
     }
-    uint32_t n = usart2_read(raw, 12U, 200U);
+    uint32_t n = 0U;
+    for (uint32_t attempt = 0U; attempt < 3U && n < 12U; attempt++) {
+        usart2_flush();
+        usart2_putc(0xC1U);
+        usart2_putc(0x00U);
+        usart2_putc(0x09U);
+        n = usart2_read(raw, 12U, 200U);
+        if (n == 0U) {
+            delay_ms(20U);
+        }
+    }
     g_e22_cfglen = n;
     for (uint32_t i = 0U; i < 16U; i++) {
         g_e22_cfgraw[i] = raw[i];
