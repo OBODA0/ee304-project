@@ -101,6 +101,17 @@ sdbench: $(BUILD)/$(SD_TARGET).bin
 $(BUILD)/$(SD_TARGET).elf: $(SD_OBJS)
 	$(CC) $(LDFLAGS) $^ -o $@
 
+
+# user I/O bench test — standalone target
+io_test: $(BUILD)/io_test.bin
+	$(SIZE) $(BUILD)/io_test.elf
+
+$(BUILD)/io_test.elf: $(BUILD)/io_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
+                      $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: iobench
+
 .PHONY: sdbench
 
 .PHONY: all size flash clean bench

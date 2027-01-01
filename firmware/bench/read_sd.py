@@ -77,8 +77,10 @@ def main():
         vals = {}
         for n in ("g_sd_stage", "g_sd_r1_cmd0", "g_sd_r1_cmd8", "g_sd_cmd8_val",
                   "g_sd_acmd41_tries", "g_sd_r1_ready", "g_sd_ocr", "g_sd_ccs",
-                  "g_sd_type", "g_sd_errors", "g_sd_init_ok", "g_sd_reads"):
+                  "g_sd_type", "g_sd_errors", "g_sd_init_ok", "g_sd_reads",
+                  "g_sd_idle_pb", "g_sd_idle_pa"):
             vals[n] = mdw(sock, syms[n])
+        scan = [mdw(sock, syms["g_sd_scan"] + i * 4) for i in range(6)]
         cid = mdw_buf(sock, syms["g_sd_cid"], 16)
         csd = mdw_buf(sock, syms["g_sd_csd"], 16)
 
@@ -89,6 +91,11 @@ def main():
         print("CMD8  R1        0x%02X  arg_echo 0x%08X" % (vals["g_sd_r1_cmd8"] & 0xFF, vals["g_sd_cmd8_val"]))
         print("ACMD41 tries    %d  final R1 0x%02X" % (vals["g_sd_acmd41_tries"], vals["g_sd_r1_ready"] & 0xFF))
         print("OCR             0x%08X  CCS %d  type %d" % (vals["g_sd_ocr"], vals["g_sd_ccs"], vals["g_sd_type"]))
+        names = ["SPI2 PB12-15 m0", "SPI2 PB12-15 m3", "SPI1 PA4 m0", "SPI1 PA4 m3",
+                 "SPI1 PA15 m0", "SPI1 PA15 m3"]
+        for i, nm in enumerate(names):
+            print("scan %-16s R1 0x%02X tries %d" % (nm, scan[i] & 0xFF, scan[i] >> 8))
+        print("idle PB12-15 0x%X   PA4-7 0x%X" % (vals["g_sd_idle_pb"] & 0xF, vals["g_sd_idle_pa"] & 0xF))
         print("CID             %s" % cid.hex())
         print("CSD             %s" % csd.hex())
     finally:
