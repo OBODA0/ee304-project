@@ -189,8 +189,8 @@ bg.append(text(848, 54, "Crossings: the run on top carries a board-coloured halo
 bg.append(rect(24, 80, 1280, 1080, fill=PANEL_BG, stroke=PANEL_BD, sw=1.3, rx=8))
 bg.append(text(44, 106, "PAYLOAD — perfboard 180 × 120 mm (assumed), 7 mounting holes, M3 standoffs",
                size=14.5, fill=INK, weight="bold"))
-bg.append(text(44, 124, "in-build modules · J1–J15 headers · C1–C10 decoupling · LED PB0 + 330 Ω · "
-                        "buzzer PB7 · KEY PA0 · no servo / no servo header (PA5 free)",
+bg.append(text(44, 124, "in-build modules · J1–J15 headers · C1–C10 decoupling · LED1 PB0 + LED2 PB1 "
+                        "(330 Ω each) · buzzer PB7 · onboard KEY PA0 · SWD 3-pin, no NRST · no servo (PA5 free)",
                size=8.8, fill=MUTED))
 bg.append(rect(1328, 80, 1148, 1080, fill=PANEL_BG, stroke=PANEL_BD, sw=1.3, rx=8))
 bg.append(text(1348, 106, "GROUND STATION — off-payload (separate side box, not on the payload board)",
@@ -263,14 +263,15 @@ body.append(T(42, 11.4, "5 V · USART1 9600", size=5.6, fill=MUTED))
 body.append(R(64, 9.2, 6, 6, fill="#e2e8f0", stroke="#64748b", sw=1.0, rx=1.5))
 body.append(T(67, 12.8, "patch", size=4.2, fill=MUTED, anchor="middle"))
 gps_xs = [44, 49, 54, 59, 64]
-gps_lab = ["VCC", "GND", "TXD", "RXD", "PPS NC"]
+gps_lab = ["VCC", "GND", "TXD", "RXD", "PPS"]
 
 # ---- J8 SWD (42,40,26,10) — pads bottom edge y=50
-box("J8_SWD", 42, 40, 26, 10)
-body.append(R(42, 40, 26, 10, fill="#f8fafc", stroke=C_GPIO, sw=1.2))
-body.append(T(44, 43.6, "J8 SWD · ST-LINK V2", size=6.4, fill=INK, weight="bold"))
-swd_xs = [44, 49, 54, 59, 64]
-swd_lab = ["SWDIO", "SWCLK", "NRST", "GND", "3V3*"]
+box("J8_SWD", 42, 40, 18, 10)
+body.append(R(42, 40, 18, 10, fill="#f8fafc", stroke=C_GPIO, sw=1.2))
+body.append(T(44, 43.6, "J8 SWD · 3-pin", size=6.4, fill=INK, weight="bold"))
+body.append(T(44, 46.4, "no NRST · no 3V3", size=4.6, fill=MUTED))
+swd_xs = [44, 49, 54]
+swd_lab = ["SWDIO", "SWCLK", "GND"]
 
 # ---- DC131 (J14) (4,34,36,14) — pads bottom edge y=48
 box("DC131", 4, 34, 36, 14)
@@ -306,12 +307,12 @@ body.append(T(86.0, 48, "BlackPill V3.1 · STM32F411CEU6", size=7.2, fill=INK,
               weight="bold", anchor="start", rot=-90))
 body.append(T(89.6, 48, "USB-C · 2×20 @ 2.54 mm", size=5.2, fill=MUTED, anchor="start", rot=-90))
 body.append(R(85, 2.2, 7, 2.2, fill="#cbd5e1", stroke="#475569", sw=0.9, rx=1))
-bp_left = ["5V", "PB10*", "PC13*", "NRST", "SWO*", "PA1*", "PA13", "PA14",
-           "PB12", "PB13", "PB14", "PB15", "PA9", "PA10", "PB1*", "PA15*",
+bp_left = ["5V", "PB10*", "PC13*", "NRST", "SWO*", "PA1", "PA13", "PA14",
+           "PB12", "PB13", "PB14", "PB15", "PA9", "PA10", "PB1", "PA15*",
            "PA6*", "VBAT", "PA5*", "GND"]
 bp_right = ["PA7*", "PA6*", "PA2", "PA3", "PB4", "PB5", "PB6", "PB8",
-            "PB9", "PB0", "PB7", "PB11*", "PB2*", "PB3*", "PA4", "GND",
-            "PA8*", "PA0", "3V3", "5V"]
+            "PB9", "PB0", "PB7", "PB11*", "PB2*", "PB3", "PA4", "GND",
+            "PA8", "PA0", "3V3", "5V"]
 bp_y = [7 + i * PITCH for i in range(20)]
 for i, (lab, y) in enumerate(zip(bp_left, bp_y)):
     top.append(T(80.2, y + 0.7, lab, size=4.4, fill=BODY))
@@ -343,6 +344,7 @@ ms_lab = ["VCC", "GND", "SCL", "SDA", "CSB", "SDO", "PS"]
 
 # ---- BMI088 Shuttle 3.0 (J5) (131,30,24,26) — P2 left, P1 right
 box("BMI088", 131, 30, 24, 26)
+top.append(T(131.5, 28.8, "INT1 → PA8 · INT2 → PB3 (#80)", size=4.0, fill=MUTED, weight="bold"))
 body.append(R(131, 30, 24, 26, fill="#f5f3ff", stroke=C_I2C, sw=1.4))
 body.append(T(140.8, 52, "BMI088 Shuttle 3.0", size=6.6, fill=INK, weight="bold",
               anchor="start", rot=-90))
@@ -407,7 +409,8 @@ for name, x, y, w, h, kind in [
         body.append(R(x, y, w, h, fill="#fde68a", stroke="#a16207", sw=1.0, rx=1.0))
     body.append(T(x + w / 2, y + h / 2 + 0.55, name, size=4.0, fill=INK, anchor="middle", weight="bold"))
 
-# ---- user I/O: D1 LED + 330 Ω, KEY, buzzer, PA4 divider
+# ---- user I/O: LED1 (D1 + 330 Ω) on PB0, LED2 (D2 + 330 Ω) on PB1, buzzer, PA4 divider.
+#      KEY is the onboard BlackPill button on PA0 — no external part, no net (#80).
 box("D1_LED", 156.3, 80.3, 3.4, 3.4)
 body.append(f'<circle cx="{fmt(BX + 158 * PPM)}" cy="{fmt(BY + 82 * PPM)}" r="10" '
             f'fill="#ef4444" stroke="#7f1d1d" stroke-width="1.3"/>')
@@ -417,12 +420,15 @@ body.append(T(158, 87.6, "D1 LED", size=5.0, fill=BODY, anchor="middle", weight=
 box("R330", 162, 84, 5, 2)
 body.append(R(162, 84, 5, 2, fill="#fde68a", stroke="#a16207", sw=1.0, rx=1))
 body.append(T(164.5, 82.8, "330 Ω", size=4.8, fill=INK, anchor="middle", weight="bold"))
-box("KEY", 156, 100, 6, 6)
-body.append(R(156, 100, 6, 6, fill="#e2e8f0", stroke=C_GPIO, sw=1.2, rx=2))
-body.append(f'<circle cx="{fmt(BX + 159 * PPM)}" cy="{fmt(BY + 103 * PPM)}" r="7" '
-            f'fill="#1f2937" stroke="#0f172a" stroke-width="1.0"/>')
-body.append(T(159, 98.6, "KEY (J9)", size=5.2, fill=BODY, anchor="middle", weight="bold"))
-body.append(T(159, 109.6, "PA0 · EXTI0", size=4.6, fill=MUTED, anchor="middle"))
+box("D2_LED", 159.3, 92.3, 3.4, 3.4)
+body.append(f'<circle cx="{fmt(BX + 161 * PPM)}" cy="{fmt(BY + 94 * PPM)}" r="10" '
+            f'fill="#ef4444" stroke="#7f1d1d" stroke-width="1.3"/>')
+body.append(f'<circle cx="{fmt(BX + 161 * PPM)}" cy="{fmt(BY + 94 * PPM)}" r="4" '
+            f'fill="#fca5a5" stroke="#7f1d1d" stroke-width="0.8"/>')
+body.append(T(161, 100.4, "D2 LED", size=5.0, fill=BODY, anchor="middle", weight="bold"))
+box("R330_2", 165, 95, 5, 2)
+body.append(R(165, 95, 5, 2, fill="#fde68a", stroke="#a16207", sw=1.0, rx=1))
+body.append(T(167.5, 93.8, "330 Ω", size=4.8, fill=INK, anchor="middle", weight="bold"))
 box("buzzer", 136, 98, 16, 14)
 body.append(R(136, 98, 16, 14, fill="#f1f5f9", stroke=C_3V3, sw=1.3))
 body.append(f'<circle cx="{fmt(BX + 145 * PPM)}" cy="{fmt(BY + 108.5 * PPM)}" r="13" '
@@ -536,6 +542,13 @@ for x in (128.4, 140, 165):
 for x in (129.2, 143, 168):
     dot(x, 58.0, C_I2C)
 
+# ---- BMI088 interrupts (#80): INT1 (P1 pin 6) → PA8, INT2 (P1 pin 7) → PB3.
+#      Control nets, drawn as labelled stubs at both ends; H13 names the two ends.
+wire([(155, bmi_p1_y[5]), (160.4, bmi_p1_y[5])], C_GPIO, 1.2)
+tag(160.6, bmi_p1_y[5], "INT1", C_GPIO, anchor="left", size=4.4)
+wire([(155, bmi_p1_y[6]), (160.4, bmi_p1_y[6])], C_GPIO, 1.2)
+tag(160.6, bmi_p1_y[6], "INT2", C_GPIO, anchor="left", size=4.4)
+
 # ---- H6: SPI2 PB12–PB15 (left pins 8..11) → microSD pads CS/SCK/MISO/MOSI
 spi_dst = {"CS": 20, "SCK": 23, "MISO": 26, "MOSI": 29}
 for i, (idx, name) in enumerate([(8, "CS"), (9, "SCK"), (10, "MISO"), (11, "MOSI")]):
@@ -548,6 +561,8 @@ for i, (idx, name) in enumerate([(8, "CS"), (9, "SCK"), (10, "MISO"), (11, "MOSI
 # ---- H7: USART1 PA9/PA10 (left pins 12/13) → GPS RXD (59,18) / TXD (54,18)
 wire([(78, bp_y[12]), (73.2, bp_y[12]), (73.2, 20.6), (59, 20.6), (59, 18)], C_U1, 1.5)
 wire([(78, bp_y[13]), (74.0, bp_y[13]), (74.0, 21.4), (54, 21.4), (54, 18)], C_U1, 1.5)
+# GPS PPS pad (64,18) → PA1 (left pin 5) — #80
+wire([(64, 18), (64, 19.7), (78, 19.7)], C_GPIO, 1.4)
 
 # ---- H8: USART2 + E22 control: PA2→RXD, PA3←TXD, PB4 M0, PB5 M1, PB6 AUX
 for idx, dy, vx, col in [
@@ -556,13 +571,10 @@ for idx, dy, vx, col in [
     sy = bp_y[idx]
     wire([(99, sy), (vx, sy), (vx, dy), (104, dy)], col, 1.4)
 
-# ---- H9: SWD PA13/PA14/NRST → J8 ; J8 GND → star bus ; 3V3 VAPP NC
+# ---- H9: SWD 3-pin header — PA13 SWDIO, PA14 SWCLK, GND; no NRST, no 3V3 VAPP (#80)
 wire([(78, bp_y[6]), (76.0, bp_y[6]), (76.0, 51.3), (44, 51.3), (44, 50)], C_GPIO, 1.4)
 wire([(78, bp_y[7]), (76.8, bp_y[7]), (76.8, 52.3), (49, 52.3), (49, 50)], C_GPIO, 1.4)
-wire([(78, bp_y[3]), (77.6, bp_y[3]), (77.6, 53.3), (54, 53.3), (54, 50)], C_GPIO, 1.4)
-wire([(59, 50), (59, 58.8)], C_GND, 1.4)
-wire([(64, 50), (64, 55.8)], C_OFF, 1.1, dash="3 2")
-tag(65, 55.8, "3V3 VAPP NC", C_OFF, anchor="left", size=4.8)
+wire([(54, 50), (54, 58.8)], C_GND, 1.4)
 
 # ---- H10: user I/O — labelled stubs + local wires
 wire([(162, 85), (160, 85), (160, 82), (159.7, 82)], C_GPIO, 1.4)
@@ -570,14 +582,17 @@ wire([(156.3, 82), (154.2, 82), (154.2, 84.2)], C_GND, 1.3, stub=True)
 tag(154.2, 84.2, "GND", C_GND, anchor="right", size=4.4)
 wire([(167, 85), (169.2, 85)], C_GPIO, 1.3)
 tag(169.2, 85, "PB0", C_GPIO, anchor="left", size=4.4)
-wire([(156, 103), (154.6, 103)], C_GPIO, 1.3)
-tag(154.6, 103, "PA0", C_GPIO, anchor="right", size=4.4)
-wire([(162, 103), (163.4, 103)], C_GND, 1.3, stub=True)
-tag(163.4, 103, "GND", C_GND, anchor="left", size=4.4)
+wire([(165, 96), (163, 96), (163, 94), (162.7, 94)], C_GPIO, 1.4)       # R330_2 → D2 anode
+wire([(159.3, 94), (158.2, 94), (158.2, 96.0)], C_GND, 1.3, stub=True)   # D2 cathode → GND tag
+tag(158.2, 96.0, "GND", C_GND, anchor="right", size=4.4)
+wire([(170, 96), (172.2, 96)], C_GPIO, 1.3)
+tag(172.2, 96, "PB1", C_GPIO, anchor="left", size=4.4)
+wire([(78, bp_y[14]), (75.6, bp_y[14])], C_GPIO, 1.2)                     # BlackPill PB1 stub
+tag(75.6, bp_y[14], "PB1", C_GPIO, anchor="right", size=4.4)
 wire([(147, 98), (153.5, 98), (153.5, 116.5)], C_GND, 1.3)
 wire([(143, 98), (143, 97.0)], C_GPIO, 1.2)
 top.append(T(144.2, 96.8, "PB7", size=4.0, fill=C_GPIO, weight="bold"))
-for idx, lab in ((9, "PB0"), (10, "PB7"), (17, "PA0")):
+for idx, lab in ((9, "PB0"), (10, "PB7"), (13, "INT2"), (16, "INT1")):
     wire([(99, bp_y[idx]), (102.8, bp_y[idx])], C_GPIO, 1.2)
     tag(102.9, bp_y[idx], lab, C_GPIO, anchor="left", size=4.4)
 
@@ -612,8 +627,8 @@ wire([(123, 41.5), (123, 58.8)], C_GND, 1.4)
 dot(123, 58.8, C_GND)
 dot(110, 41.5, C_GND)
 dot(116, 41.5, C_GND)
-# GND lane y=58.8 from J8 GND (59,50) through spine x=96 to right margin
-wire([(59, 58.8), (171, 58.8)], C_GND, 1.8)
+# GND lane y=58.8 from J8 GND (54,50) through spine x=96 to right margin
+wire([(54, 58.8), (171, 58.8)], C_GND, 1.8)
 wire([(96, 58.8), (96, 87.2)], C_GND, 1.8)
 wire([(78, bp_y[19]), (75.8, bp_y[19]), (75.8, 58.8)], C_GND, 1.4)   # BlackPill left GND
 wire([(99, bp_y[15]), (101.7, bp_y[15]), (101.7, 58.8)], C_GND, 1.4)  # BlackPill right GND
@@ -675,6 +690,8 @@ for x, lab in ((139, "VCC"), (143, "I/O"), (147, "GND")):
     top.append(T(x, 100.4, lab, size=3.8, fill=BODY, anchor="middle"))
 pad(159.7, 82, color="#7f1d1d", r_px=2.2)
 pad(156.3, 82, color="#7f1d1d", r_px=2.2)
+pad(162.7, 94, color="#7f1d1d", r_px=2.2)
+pad(159.3, 94, color="#7f1d1d", r_px=2.2)
 
 # ================================================================ HARNESS SCHEDULE
 sx, sy, sw_, sh_ = 44, 994, 1240, 146
@@ -688,12 +705,13 @@ sched = [
     ("H4", "3.3 V rail", "BlackPill 3V3 → BMI VDD/VDDIO/SDO/CS/GPIO5, MS5611 VCC/PS, INA VCC, buzzer (drawn)"),
     ("H5", "I2C1", "PB8/PB9 → BMI, MS5611, INA SCL/SDA; BMI CS+GPIO5→3V3; A0/A1→GND (drawn)"),
     ("H6", "SPI2", "PB12 CS, PB13 SCK, PB14 MISO, PB15 MOSI → microSD (drawn; verify 74LVC125A)"),
-    ("H7", "USART1 GPS", "PA9→GPS RXD, GPS TXD→PA10; PPS NC (drawn)"),
+    ("H7", "USART1 GPS", "PA9→GPS RXD, GPS TXD→PA10, GPS PPS→PA1 (#80) (drawn)"),
     ("H8", "USART2 + E22 ctrl", "PA2→RXD, PA3←TXD, PB4 M0, PB5 M1, PB6 AUX (drawn)"),
-    ("H9", "SWD", "PA13 SWDIO, PA14 SWCLK, NRST → J8; J8 GND → star; 3V3 VAPP NC (drawn)"),
-    ("H10", "user I/O", "PB0→330 Ω→LED→GND; PB7→buzzer I/O; PA0→KEY→GND; buzzer VCC→3V3 (stubs)"),
+    ("H9", "SWD", "3-pin J8: PA13 SWDIO, PA14 SWCLK, GND → star; no NRST, no 3V3 VAPP (drawn)"),
+    ("H10", "user I/O", "PB0→330 Ω→LED1→GND; PB1→330 Ω→LED2→GND; PB7→buzzer I/O; buzzer VCC→3V3"),
     ("H11", "PA4 divider", "DC131 OUT+→R1→PA4 node→R2→GND; C10 node→GND; PA4 trace→node (drawn)"),
     ("H12", "GND / offline", "star (96,112); GND bus/spines; TP4056×3 offline; PA5 free; SD card taped"),
+    ("H13", "IMU INT / KEY", "BMI088 INT1→PA8, INT2→PB3 (#80, labelled stubs); PA0 = onboard KEY, no external net"),
 ]
 col_w = 408
 SCHED_ERRORS = []
@@ -841,8 +859,8 @@ notes = [
       "No separation servo: no servo wiring, no servo power, no servo header; PA5 is free (#67).",
       "Ground station is a separate side box on external 5 V 2 A; RF link only, no shared ground wire."]),
     (1656, "Harness & build checks",
-     ["Harness schedule H1–H12 lists every wiring.md net; detailed routes are drawn for power, divider, I2C and SPI.",
-      "User I/O and control nets are labelled stubs: PB0→330 Ω→LED, PB7→buzzer, PA0→KEY (H10).",
+     ["Harness schedule H1–H13 lists every wiring.md net; detailed routes are drawn for power, divider, I2C and SPI.",
+      "User I/O and control nets are labelled stubs: PB0→330 Ω→LED1, PB1→330 Ω→LED2, PB7→buzzer (H10); PA0 is the onboard KEY button — no external part or net (#80).",
       "Verify L7805 thermals (≈2.5 W peak) and dropout (~2 V) before first power-up; record in docs/bench/.",
       "Verify microSD 74LVC125A level shifting and BMI088 straps (SDO→3V3 selects 0x69).",
       "Regenerate with: python3 hardware/make_assembly.py (deterministic, no timestamps)."]),
@@ -861,8 +879,9 @@ bg.append(text(1442, 1524, "pack / BMS / DC131 / board GND", size=7.4, fill=BODY
 
 bg.append(text(28, 1620,
                "Generated by hardware/make_assembly.py from hardware/wiring.md, hardware/schematic.svg and "
-               "hardware/assembly.md — do not hand-edit. Perfboard build (#48): status LED PB0 + 330 Ω and "
-               "buzzer PB7 in build; separation servo deferred (#67), PA5 free; TP4056 ×3 offline only.",
+               "hardware/assembly.md — do not hand-edit. Perfboard build (#48): LED1 PB0 + LED2 PB1 (330 Ω each) and "
+               "buzzer PB7 in build; onboard KEY PA0; SWD 3-pin without NRST (#80); separation servo deferred (#67), "
+               "PA5 free; TP4056 ×3 offline only.",
                size=8.2, fill="#64748b"))
 
 # ================================================================ LAYOUT SELF-CHECK
@@ -975,9 +994,12 @@ svg = [
     'perfboard (2.54 mm pitch, 7 M3 mounting holes): 2S 18650 holder, 2S BMS, DC131 DPST switch, L7805 '
     'TO-220 with heatsink and C1-C3, INA219, STM32F411CEU6 BlackPill V3.1, BMI088 Shuttle 3.0, MS5611 '
     'GY-63, microSD module, GY-NEO7MV GPS, E22-400T30D-V2 with SMA-K coax to a top-edge SMA-J bulkhead '
-    'and 433 MHz antenna, status LED with 330 ohm on PB0, buzzer on PB7, KEY on PA0, PA4 divider with C10, '
+    'and 433 MHz antenna, status LEDs with 330 ohm each on PB0 and PB1, buzzer on PB7, onboard BlackPill '
+    'KEY on PA0 (no external net), BMI088 INT1 on PA8 and INT2 on PB3, GPS PPS on PA1, 3-pin SWD header '
+    'without NRST, PA4 divider with C10, '
     'decoupling C1-C10, and a separate ground station side box (second E22, antenna, external 5 V 2 A, '
-    'E15-USB-T2, PC). Colour-coded wiring follows hardware/wiring.md; harness schedule H1-H12. '
+    'E15-USB-T2, PC). Colour-coded wiring follows hardware/wiring.md (pin map per issue #80); harness '
+    'schedule H1-H13. '
     'Generated by hardware/make_assembly.py.</desc>',
     '<g id="background-and-panels">' + "\n".join(bg) + '</g>',
     '<g id="board-and-modules">' + "\n".join(body) + '</g>',
