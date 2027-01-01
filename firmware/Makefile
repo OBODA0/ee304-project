@@ -110,6 +110,17 @@ $(BUILD)/io_test.elf: $(BUILD)/io_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
                       $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
+
+# E22 LoRa bench test — standalone target
+e22_test: $(BUILD)/e22_test.bin
+	$(SIZE) $(BUILD)/e22_test.elf
+
+$(BUILD)/e22_test.elf: $(BUILD)/e22_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
+                       $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: e22bench
+
 .PHONY: iobench
 
 .PHONY: sdbench
