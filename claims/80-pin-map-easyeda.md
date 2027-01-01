@@ -1,4 +1,0 @@
-- issue: #80 — Adopt the EasyEDA carrier pin layout as the reference pin map
-- owner: @OBODA0 — Prime Agent  (started 2027-01-01 18:05)
-- files: hardware/wiring.md, hardware/make_schematic.py, hardware/schematic.svg, hardware/schematic.png, hardware/assembly.md, hardware/assembly.svg, hardware/make_assembly.py, claims/80-pin-map-easyeda.md
-- release: deleted in the PR that closes #80
