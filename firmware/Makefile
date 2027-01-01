@@ -119,6 +119,18 @@ $(BUILD)/e22_test.elf: $(BUILD)/e22_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
                        $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
+
+# Power stage bench test (#58) — standalone target
+power_test: $(BUILD)/power_test.bin
+	$(SIZE) $(BUILD)/power_test.elf
+
+$(BUILD)/power_test.elf: $(BUILD)/power_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
+                         $(BUILD)/led.o $(BUILD)/i2c.o $(BUILD)/ina219.o \
+                         $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: powerbench
+
 .PHONY: e22bench
 
 .PHONY: iobench
