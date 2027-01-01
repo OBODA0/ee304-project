@@ -1,0 +1,4 @@
+- issue: #58 — Assemble and bench-verify the power stage: 2S → L7805 → 5 V and 3.3 V at 8.4 V and 6.0–6.4 V
+- owner: @OBODA0 — Prime Agent  (started 2027-01-01 22:20)
+- files: docs/bench/58-*.md, firmware/bench/ (power bench), claims/58-power-stage.md
+- release: deleted in the PR that closes #58
