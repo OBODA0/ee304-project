@@ -62,4 +62,16 @@ $(BUILD)/$(BENCH_TARGET).elf: $(BENCH_OBJS)
 clean:
 	rm -rf $(BUILD)
 
+# GPS bench test (GY-NEO7MV on USART1, 9600) — standalone target
+GPS_TARGET := gps_test
+GPS_OBJS   := $(BUILD)/gps_test.o $(BUILD)/clock.o $(BUILD)/systick.o $(BUILD)/usart.o \
+              $(BUILD)/led.o $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+
+gpsbench: $(BUILD)/$(GPS_TARGET).bin
+	$(SIZE) $(BUILD)/$(GPS_TARGET).elf
+
+$(BUILD)/$(GPS_TARGET).elf: $(GPS_OBJS)
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: gpsbench
 .PHONY: all size flash clean bench
