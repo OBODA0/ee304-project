@@ -10,7 +10,7 @@
 /* Diagnostic slots for bench testing without a serial console: read over SWD. */
 volatile uint32_t g_clock_rc;
 volatile uint32_t g_sysclk;
-volatile uint32_t g_scan_mask;
+volatile uint32_t g_scan_addrs[8];
 volatile uint32_t g_scan_count;
 volatile uint32_t g_scan_errors;
 volatile uint32_t g_scan_done;
@@ -52,7 +52,9 @@ int main(void)
             usart1_puthex(addr);
             usart1_puts("\n");
             found++;
-            g_scan_mask |= (1u << addr);
+            if (found <= 8) {
+                g_scan_addrs[found - 1] = addr;
+            }
             g_scan_count++;
         } else if (rc < 0) {
             usart1_puts("  bus error at 0x");

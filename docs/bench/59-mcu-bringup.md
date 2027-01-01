@@ -56,12 +56,12 @@ The firmware also stores the boot results in fixed RAM slots, readable with Open
 | `g_scan_done` | `0x20000020` | 1 after the scan finished |
 | `g_scan_errors` | `0x20000024` | bus-error count during the scan |
 | `g_scan_count` | `0x20000028` | devices found |
-| `g_scan_mask` | `0x2000002c` | bit = address found (bit 0x19 set → 0x19 answered) |
-| `g_sysclk` | `0x20000030` | SYSCLK recomputed from RCC (expect 100000000) |
-| `g_clock_rc` | `0x20000034` | 0 = PLL locked |
+| `g_scan_addrs` | `0x2000002c` | 8 × uint32: found addresses in scan order |
+| `g_sysclk` | `0x2000004c` | SYSCLK recomputed from RCC (expect 100000000) |
+| `g_clock_rc` | `0x20000050` | 0 = PLL locked |
 
     openocd -f interface/stlink.cfg -c "transport select hla_swd" -f target/stm32f4x.cfg \
-      -c "adapter speed 1000" -c "init" -c "halt" -c "mdw 0x20000020 6" -c "resume"
+      -c "adapter speed 1000" -c "init" -c "halt" -c "mdw 0x20000020 13" -c "resume"
 
 The addresses belong to the current build — after any rebuild, re-read them with
 `arm-none-eabi-nm build/firmware.elf | grep g_`. Reset the board (`st-flash --reset`) after changing
@@ -81,3 +81,8 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
 ## Result
 
 (fill after the bench session: date, operator, measured values, deviations)
+
+- 2027-01-01 — clock: HSE 25 MHz + PLL locked, SYSCLK 100 MHz (RCC register read over SWD);
+  SysTick 1 ms; LED PWM (TIM3) running; flash/readback verified over SWD.
+- I2C1 scan with INA219 + GY-63 MS5611 attached: found `0x40` and `0x77`, 0 bus errors.
+- BMI088 not yet delivered — deferred.
