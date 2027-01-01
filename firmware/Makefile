@@ -19,7 +19,7 @@ S_SRCS := $(CMSIS)/device/startup_stm32f411xe.s
 
 OBJS := $(addprefix $(BUILD)/,$(notdir $(C_SRCS:.c=.o) $(S_SRCS:.s=.o)))
 
-vpath %.c src $(CMSIS)/device
+vpath %.c src bench $(CMSIS)/device
 vpath %.s $(CMSIS)/device
 
 all: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).hex
@@ -48,7 +48,18 @@ size: $(BUILD)/$(TARGET).elf
 flash: $(BUILD)/$(TARGET).bin
 	st-flash write $(BUILD)/$(TARGET).bin 0x08000000
 
+# Simple bench LED/multimeter test (standalone; does not use the driver sources)
+BENCH_TARGET := led_test
+BENCH_OBJS   := $(BUILD)/led_test.o $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+
+bench: $(BUILD)/$(BENCH_TARGET).bin
+	$(SIZE) $(BUILD)/$(BENCH_TARGET).elf
+
+$(BUILD)/$(BENCH_TARGET).elf: $(BENCH_OBJS)
+	$(CC) $(MCU) -T ld/stm32f411xe.ld -Wl,--gc-sections -Wl,--no-warn-rwx-segments \
+		-Wl,-Map=$(BUILD)/$(BENCH_TARGET).map --specs=nano.specs $^ -o $@
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all size flash clean
+.PHONY: all size flash clean bench

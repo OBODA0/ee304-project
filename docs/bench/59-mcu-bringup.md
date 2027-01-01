@@ -67,6 +67,17 @@ The addresses belong to the current build — after any rebuild, re-read them wi
 `arm-none-eabi-nm build/firmware.elf | grep g_`. Reset the board (`st-flash --reset`) after changing
 a module so the scan runs again.
 
+## Simple LED / multimeter test (`make bench`)
+
+Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiring needed):
+
+- Onboard LED (PC13) toggles every 500 ms — proves the MCU is running.
+- PA5 (free pin on the 2x20 header) repeats a 6 s cycle: 2 s 0 V → 2 s 3.3 V → 2 s 50 %
+  PWM (1 kHz, TIM2_CH1). DC multimeter PA5 → GND reads 0.00 V, 3.30 V, ~1.65 V.
+
+    make bench
+    st-flash --reset write build/led_test.bin 0x08000000
+
 ## Result
 
 (fill after the bench session: date, operator, measured values, deviations)
