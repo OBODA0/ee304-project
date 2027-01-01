@@ -48,7 +48,7 @@ int main(void)
     GPIOB->OTYPER &= ~(1U << 1U);
     GPIOB->BSRR = (1U << (1U + 16U));   /* low */
 
-    /* PB7 = TIM4_CH2 (AF2) buzzer PWM: 1 MHz tick, ARR 369 -> 2.7 kHz, 50 % */
+    /* PB7 = TIM4_CH2 (AF2) buzzer: TIM4 PWM used as a steady-HIGH driver (CCR=ARR+1) */
     GPIOB->MODER = (GPIOB->MODER & ~(3U << (7U * 2U))) | (2U << (7U * 2U));
     GPIOB->AFR[0] = (GPIOB->AFR[0] & ~(0xFU << (7U * 4U))) | (2U << (7U * 4U));
     TIM4->PSC = 99U;
@@ -94,7 +94,7 @@ int main(void)
         }
 
         TIM3->CCR3 = duty;
-        TIM4->CCR2 = (stage == 2U) ? 184U : 0U;
+        TIM4->CCR2 = (stage == 2U) ? 370U : 0U;   /* steady high: active buzzer module */
         GPIOB->BSRR = (stage == 1U) ? (1U << 1U) : (1U << (1U + 16U));
         g_io_stage = stage;
 
