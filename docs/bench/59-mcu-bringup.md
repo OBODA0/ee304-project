@@ -1,0 +1,52 @@
+# 59 — MCU bring-up bench log
+
+Issue: #59. Board: BlackPill V3.1 (STM32F411CEU6). Bench date: 2027-01-01.
+
+Bring-up firmware: `firmware/` (see `firmware/README.md`). It prints a banner and an I2C1
+scan on USART1 at 115200 8N1 and breathes the status LED on PB0 with TIM3 PWM.
+
+## Wiring for this step
+
+| Signal | BlackPill | Adapter / module | Note |
+|---|---|---|---|
+| SWDIO | PA13 | ST-LINK SWDIO | |
+| SWCLK | PA14 | ST-LINK SWCLK | |
+| NRST | NRST | ST-LINK NRST | |
+| GND | GND | ST-LINK GND + USB-TTL GND | common ground |
+| 5V | 5V pin | 5 V rail from the #58 power stage | do not also feed 3.3 V from ST-LINK |
+| USART1 TX | PA9 | USB-TTL RXD | 115200 8N1; GPS not connected during bring-up |
+| USART1 RX | PA10 | USB-TTL TXD | optional (bench output only needs TX) |
+| I2C1 SCL | PB8 | BMI088 / MS5611 / INA219 SCL | module pull-ups only |
+| I2C1 SDA | PB9 | BMI088 / MS5611 / INA219 SDA | module pull-ups only |
+
+Do **not** connect ST-LINK 3.3 V while the board is powered from the 5 V rail.
+
+## Flash
+
+    cd firmware
+    make
+    make flash            # st-flash write build/firmware.bin 0x08000000
+
+(openocd alternative: `openocd -f interface/stlink.cfg -f target/stm32f4x.cfg -c "program build/firmware.elf verify reset exit"`)
+
+## Checks
+
+| # | Check | Expected | Measured | Pass |
+|---|---|---|---|---|
+| 1 | 3.3 V rail with 5 V in | 3.30 V ± 0.15 V | | |
+| 2 | Flash over SWD | `st-flash` write and verify ok | | |
+| 3 | Banner on USART1 @115200 | `EE304 payload bring-up (#59)` then `clock: HSE 25 MHz -> PLL -> SYSCLK 100 MHz` | | |
+| 4 | SysTick 1 s | `t=... ms` lines 1 s apart on a wall clock | | |
+| 5 | LED PWM | PB0 breathes (TIM3_CH3, 1 kHz PWM) | | |
+| 6 | I2C1 scan | `found 0x19`, `found 0x69`, `found 0x77`, `found 0x40`; `devices: 4` | | |
+| 7 | Bus errors | no `bus error` lines during the scan | | |
+
+If the banner says `clock: HSE/PLL timeout, running on HSI`, the 25 MHz crystal did not start —
+check the crystal and HSE pins before continuing (USART output still works on the 16 MHz HSI fallback).
+
+If the scan prints `bus error`, the firmware pulses SCL nine times and re-inits I2C1; a repeating
+error means a module is holding SDA low (check its pull-ups and wiring).
+
+## Result
+
+(fill after the bench session: date, operator, measured values, deviations)
