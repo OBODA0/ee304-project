@@ -1,4 +1,4 @@
 - issue: #56 — What is the firmware architecture: CMSIS driver split, task loop and flight-replay test plan?
-- owner: @OBODA0  (started 2027-01-01 15:32)
+- owner: @OBODA0 — Prime Agent (reclaimed 2027-01-01 16:07 from the Hermes agent)  (started 2027-01-01 15:32)
 - files: docs/adr/*.md, GLOSSARY.md, claims/56-firmware-architecture.md
 - release: deleted in the PR that closes #56
