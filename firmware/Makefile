@@ -89,4 +89,18 @@ $(BUILD)/$(MON_TARGET).elf: $(MON_OBJS)
 
 .PHONY: monitor
 
+
+# microSD bench test (SPI2) — standalone target
+SD_TARGET := sd_test
+SD_OBJS   := $(BUILD)/sd_test.o $(BUILD)/clock.o $(BUILD)/systick.o $(BUILD)/led.o \
+             $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+
+sdbench: $(BUILD)/$(SD_TARGET).bin
+	$(SIZE) $(BUILD)/$(SD_TARGET).elf
+
+$(BUILD)/$(SD_TARGET).elf: $(SD_OBJS)
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: sdbench
+
 .PHONY: all size flash clean bench
