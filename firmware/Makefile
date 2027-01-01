@@ -74,4 +74,19 @@ $(BUILD)/$(GPS_TARGET).elf: $(GPS_OBJS)
 	$(CC) $(LDFLAGS) $^ -o $@
 
 .PHONY: gpsbench
+
+# all-module bench monitor (GPS + GY-63 + INA219) — standalone target
+MON_TARGET := all_test
+MON_OBJS   := $(BUILD)/all_test.o $(BUILD)/clock.o $(BUILD)/systick.o $(BUILD)/usart.o \
+              $(BUILD)/led.o $(BUILD)/i2c.o $(BUILD)/ms5611.o $(BUILD)/ina219.o \
+              $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+
+monitor: $(BUILD)/$(MON_TARGET).bin
+	$(SIZE) $(BUILD)/$(MON_TARGET).elf
+
+$(BUILD)/$(MON_TARGET).elf: $(MON_OBJS)
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: monitor
+
 .PHONY: all size flash clean bench
