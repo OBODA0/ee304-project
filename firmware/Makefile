@@ -129,6 +129,17 @@ $(BUILD)/power_test.elf: $(BUILD)/power_test.o $(BUILD)/clock.o $(BUILD)/systick
                          $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
+
+# E22 air-link bench test — standalone target
+e22_link: $(BUILD)/e22_link.bin
+	$(SIZE) $(BUILD)/e22_link.elf
+
+$(BUILD)/e22_link.elf: $(BUILD)/e22_link.o $(BUILD)/clock.o $(BUILD)/systick.o \
+                       $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+	$(CC) $(LDFLAGS) $^ -o $@
+
+.PHONY: linkbench
+
 .PHONY: powerbench
 
 .PHONY: e22bench
