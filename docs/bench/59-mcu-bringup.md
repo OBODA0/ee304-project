@@ -88,4 +88,18 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
 - GY-63 read: PROM CRC ok; temperature 22.6 °C; **chip is an MS5607** (MS5611 math gives ~450 hPa,
   MS5607 math gives ~902 hPa) — firmware auto-detects by pressure plausibility.
 - Stream: `python3 firmware/bench/stream_ms5611.py` (OpenOCD telnet, polls RAM over SWD at 1 Hz).
+- INA219 (0x40) reads ~880 mV on `bus_mv` with VIN+/VIN− floating (no shunt in the rail yet),
+  0 mA, 0 errors — confirmed alive on I2C1.
+- GPS (GY-NEO7MV, USART1 9600, PA10/PA9): NMEA GGA/RMC received and parsed (547 GGA, 0 bad),
+  but `fix=0, sats=0` — no satellites tracked. UBX queries added to the monitor:
+  MON-VER → u-blox 7, SW 1.00 (59842), PROTVER 14.00, GNSS `GPS;SBAS;GLO;QZSS`;
+  MON-HW → antenna status OK (2), antenna power on; NAV-SOL → gpsFix 0, numSV 0.
+  Module and antenna supervisor OK ⇒ RF/sky-view issue, parked for an outdoor retry.
+- microSD (SPI2, PB12–PB15): module wired and powered from 5 V; card slot empty at the bench,
+  so CMD0 returns 0xFF (no device on the bus) — expected with no card inserted. Scan of
+  SPI2/SPI1 in modes 0/3 confirms the MCU side clocks out and MISO stays high.
+  Test: `python3 firmware/bench/read_sd.py` (needs a microSD card in the slot).
+- User I/O (`firmware/bench/io_test.c`, `read_io.py`): LED1 PB0 PWM breathing, LED2 PB1 solid,
+  KEY PA0 switch to GND debounced — press counter incremented 0 → 9 → 12 over SWD (works).
+  Buzzer on PB7 wired later (delayed); firmware drives PB7 steady HIGH in the beep window.
 - BMI088 not yet delivered — deferred.
