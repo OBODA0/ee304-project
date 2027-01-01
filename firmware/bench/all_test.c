@@ -1,6 +1,8 @@
 /* Bench monitor for all wired modules (#59 bench).
  *
  *  - GPS (GY-NEO7MV) on USART1 PA9/PA10 at 9600: NMEA GGA/RMC parsed continuously
+ *    plus UBX queries (MON-VER, MON-HW at start, NAV-SOL every second) so the
+ *    receiver's fix type, satellite count and antenna status can be read.
  *  - GY-63 (MS5611/MS5607, 0x77) on I2C1: pressure + temperature, 1 Hz
  *  - INA219 (0x40) on I2C1: bus voltage + current, 1 Hz
  *  - LED on PB0 breathes (TIM3 PWM) so the loop is visibly alive
@@ -21,7 +23,7 @@
 #include "ms5611.h"
 #include "ina219.h"
 
-/* GPS slots */
+/* GPS NMEA slots */
 volatile uint32_t g_gps_chars;
 volatile uint32_t g_gps_lines;
 volatile uint32_t g_gps_gga;
@@ -34,6 +36,20 @@ volatile int32_t  g_gps_alt_cm;
 volatile uint32_t g_gps_utc;
 volatile uint32_t g_gps_bad;
 volatile char     g_gps_last[96];
+
+/* GPS UBX slots */
+volatile uint32_t g_ubx_frames;
+volatile uint32_t g_ubx_bad_ck;
+volatile uint32_t g_ubx_navsol;
+volatile uint32_t g_ubx_gpsfix;
+volatile uint32_t g_ubx_numsv;
+volatile uint32_t g_ubx_flags;
+volatile uint32_t g_ubx_week;
+volatile uint32_t g_ubx_monhw;
+volatile uint32_t g_ubx_ant_status;   /* 0 init, 1 dontknow, 2 ok, 3 short, 4 open */
+volatile uint32_t g_ubx_ant_power;
+volatile uint32_t g_ubx_ver_len;
+volatile char     g_ubx_ver[128];
 
 /* Barometer slots */
 volatile uint32_t g_baro_status;
@@ -55,6 +71,149 @@ volatile uint32_t g_uptime_s;
 #define LINE_MAX 128U
 static char g_line[LINE_MAX];
 static uint32_t g_len;
+
+/* ---------------- UBX frame builder / parser ---------------- */
+
+static void ubx_send(uint8_t cls, uint8_t id, const uint8_t *payload, uint16_t len)
+{
+    uint8_t ck_a = 0U;
+    uint8_t ck_b = 0U;
+    uint8_t hdr[4];
+
+    hdr[0] = cls;
+    hdr[1] = id;
+    hdr[2] = (uint8_t)(len & 0xFFU);
+    hdr[3] = (uint8_t)(len >> 8);
+
+    usart1_putc((char)0xB5);
+    usart1_putc((char)0x62);
+    for (int i = 0; i < 4; i++) {
+        usart1_putc((char)hdr[i]);
+        ck_a += hdr[i];
+        ck_b += ck_a;
+    }
+    for (uint16_t i = 0U; i < len; i++) {
+        usart1_putc((char)payload[i]);
+        ck_a += payload[i];
+        ck_b += ck_a;
+    }
+    usart1_putc((char)ck_a);
+    usart1_putc((char)ck_b);
+}
+
+/* UBX parser state */
+static uint8_t ubx_state;      /* 0 idle, 1 b5, 2 62, 3 cls, 4 id, 5 lenl, 6 lenh, 7 payload, 8 cka, 9 ckb */
+static uint8_t ubx_cls, ubx_id;
+static uint16_t ubx_len, ubx_idx;
+static uint8_t ubx_payload[128];
+static uint8_t ubx_cka, ubx_ckb, ubx_cka_calc, ubx_ckb_calc;
+
+static void ubx_handle(uint8_t cls, uint8_t id, const uint8_t *p, uint16_t len)
+{
+    g_ubx_frames++;
+
+    if (cls == 0x01U && id == 0x06U && len >= 34U) {
+        /* NAV-SOL: iTOW(4) fTOW(4) week(2) gpsFix(1) flags(1) ecef(12) pDOP(4)
+         *          reserved1(1) numSV(1) reserved2(4) */
+        g_ubx_week = (uint32_t)p[8] | ((uint32_t)p[9] << 8);
+        g_ubx_gpsfix = p[10];
+        g_ubx_flags = p[11];
+        g_ubx_numsv = p[29];
+        g_ubx_navsol++;
+    } else if (cls == 0x0AU && id == 0x09U && len >= 22U) {
+        /* MON-HW: ... aStatus at offset 20, aPower at 21 */
+        g_ubx_ant_status = p[20];
+        g_ubx_ant_power = p[21];
+        g_ubx_monhw++;
+    } else if (cls == 0x0AU && id == 0x04U) {
+        /* MON-VER: NUL-terminated strings */
+        uint16_t n = (len < 127U) ? len : 127U;
+        for (uint16_t i = 0U; i < n; i++) {
+            g_ubx_ver[i] = (p[i] == 0U) ? '|' : (char)p[i];
+        }
+        g_ubx_ver[n] = '\0';
+        g_ubx_ver_len = len;
+    }
+}
+
+static void ubx_feed(uint8_t b)
+{
+    switch (ubx_state) {
+    case 0U:
+        if (b == 0xB5U) {
+            ubx_state = 1U;
+        }
+        break;
+    case 1U:
+        ubx_state = (b == 0x62U) ? 2U : (b == 0xB5U ? 1U : 0U);
+        break;
+    case 2U:
+        ubx_cls = b;
+        ubx_state = 3U;
+        break;
+    case 3U:
+        ubx_id = b;
+        ubx_state = 4U;
+        break;
+    case 4U:
+        ubx_len = b;
+        ubx_state = 5U;
+        break;
+    case 5U:
+        ubx_len |= (uint16_t)((uint16_t)b << 8);
+        ubx_idx = 0U;
+        ubx_cka_calc = 0U;
+        ubx_ckb_calc = 0U;
+        if (ubx_len > sizeof(ubx_payload)) {
+            ubx_state = 0U;
+        } else {
+            ubx_state = (ubx_len == 0U) ? 7U : 6U;
+        }
+        break;
+    case 6U:
+        ubx_payload[ubx_idx++] = b;
+        if (ubx_idx >= ubx_len) {
+            ubx_state = 7U;
+        }
+        break;
+    case 7U:
+        /* compute checksum over cls, id, len, payload */
+        ubx_cka_calc = 0U;
+        ubx_ckb_calc = 0U;
+        {
+            uint8_t hdr[4];
+            hdr[0] = ubx_cls;
+            hdr[1] = ubx_id;
+            hdr[2] = (uint8_t)(ubx_len & 0xFFU);
+            hdr[3] = (uint8_t)(ubx_len >> 8);
+            for (int i = 0; i < 4; i++) {
+                ubx_cka_calc = (uint8_t)(ubx_cka_calc + hdr[i]);
+                ubx_ckb_calc = (uint8_t)(ubx_ckb_calc + ubx_cka_calc);
+            }
+            for (uint16_t i = 0U; i < ubx_len; i++) {
+                ubx_cka_calc = (uint8_t)(ubx_cka_calc + ubx_payload[i]);
+                ubx_ckb_calc = (uint8_t)(ubx_ckb_calc + ubx_cka_calc);
+            }
+        }
+        ubx_cka = b;
+        ubx_state = 8U;
+        break;
+    case 8U:
+        ubx_ckb = b;
+        if (ubx_cka == ubx_cka_calc && ubx_ckb == ubx_ckb_calc) {
+            ubx_handle(ubx_cls, ubx_id, ubx_payload, ubx_len);
+        } else {
+            g_ubx_bad_ck++;
+        }
+        ubx_state = 0U;
+        break;
+    default:
+        ubx_state = 0U;
+        break;
+    }
+}
+
+/* ---------------- NMEA text parser ---------------- */
 
 static int ends_with(const char *s, const char *suffix)
 {
@@ -244,25 +403,36 @@ int main(void)
 
     uint32_t last_breath = millis();
     uint32_t last_sensor = millis();
+    uint32_t last_ubx = millis();
+    uint32_t last_ver = millis();
     uint16_t duty = 0U;
     int dir = 1;
+    int sent_ids = 0;
 
     for (;;) {
         while ((USART1->SR & USART_SR_RXNE) != 0U) {
-            char c = (char)(USART1->DR & 0xFFU);
-            g_gps_chars++;
-            if (c == '\n') {
-                g_line[g_len] = '\0';
-                if (g_len > 0U) {
-                    handle_line(g_line, g_len);
-                    g_gps_lines++;
-                }
-                g_len = 0U;
-            } else if (c != '\r') {
-                if (g_len < (LINE_MAX - 1U)) {
-                    g_line[g_len++] = c;
-                } else {
+            uint8_t c = (uint8_t)(USART1->DR & 0xFFU);
+            int in_ubx = (ubx_state != 0U);
+
+            ubx_feed(c);
+            if (in_ubx || c == 0xB5U) {
+                continue;                      /* binary UBX traffic, not NMEA */
+            }
+            if ((c >= 0x20U && c < 0x7FU) || c == '\r' || c == '\n') {
+                g_gps_chars++;
+                if (c == '\n') {
+                    g_line[g_len] = '\0';
+                    if (g_len > 0U) {
+                        handle_line(g_line, g_len);
+                        g_gps_lines++;
+                    }
                     g_len = 0U;
+                } else if (c != '\r') {
+                    if (g_len < (LINE_MAX - 1U)) {
+                        g_line[g_len++] = (char)c;
+                    } else {
+                        g_len = 0U;
+                    }
                 }
             }
         }
@@ -284,6 +454,21 @@ int main(void)
                 dir = 1;
             }
             led_set(duty);
+        }
+
+        /* Identification queries after 1 s of uptime; MON-VER retried until answered */
+        if (sent_ids == 0 && now > 1000U) {
+            sent_ids = 1;
+            ubx_send(0x0AU, 0x09U, 0, 0);   /* MON-HW (antenna status) */
+        }
+        if (g_ubx_ver_len == 0U && (uint32_t)(now - last_ver) >= 3000U && now > 1000U) {
+            last_ver = now;
+            ubx_send(0x0AU, 0x04U, 0, 0);   /* MON-VER */
+        }
+
+        if ((uint32_t)(now - last_ubx) >= 1000U) {
+            last_ubx = now;
+            ubx_send(0x01U, 0x06U, 0, 0);   /* NAV-SOL: fix type + numSV */
         }
 
         if ((uint32_t)(now - last_sensor) >= 1000U) {
