@@ -47,6 +47,26 @@ check the crystal and HSE pins before continuing (USART output still works on th
 If the scan prints `bus error`, the firmware pulses SCL nine times and re-inits I2C1; a repeating
 error means a module is holding SDA low (check its pull-ups and wiring).
 
+## No serial adapter — read the scan over SWD
+
+The firmware also stores the boot results in fixed RAM slots, readable with OpenOCD:
+
+| Symbol | Address (this build) | Meaning |
+|---|---|---|
+| `g_scan_done` | `0x20000020` | 1 after the scan finished |
+| `g_scan_errors` | `0x20000024` | bus-error count during the scan |
+| `g_scan_count` | `0x20000028` | devices found |
+| `g_scan_mask` | `0x2000002c` | bit = address found (bit 0x19 set → 0x19 answered) |
+| `g_sysclk` | `0x20000030` | SYSCLK recomputed from RCC (expect 100000000) |
+| `g_clock_rc` | `0x20000034` | 0 = PLL locked |
+
+    openocd -f interface/stlink.cfg -c "transport select hla_swd" -f target/stm32f4x.cfg \
+      -c "adapter speed 1000" -c "init" -c "halt" -c "mdw 0x20000020 6" -c "resume"
+
+The addresses belong to the current build — after any rebuild, re-read them with
+`arm-none-eabi-nm build/firmware.elf | grep g_`. Reset the board (`st-flash --reset`) after changing
+a module so the scan runs again.
+
 ## Result
 
 (fill after the bench session: date, operator, measured values, deviations)

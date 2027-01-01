@@ -7,10 +7,20 @@
 #include "led.h"
 #include "i2c.h"
 
+/* Diagnostic slots for bench testing without a serial console: read over SWD. */
+volatile uint32_t g_clock_rc;
+volatile uint32_t g_sysclk;
+volatile uint32_t g_scan_mask;
+volatile uint32_t g_scan_count;
+volatile uint32_t g_scan_errors;
+volatile uint32_t g_scan_done;
+
 int main(void)
 {
     int clock_rc = clock_init();
     int found = 0;
+
+    g_clock_rc = (uint32_t)clock_rc;
 
     (void)systick_init();
     usart1_init(115200U);
@@ -24,6 +34,7 @@ int main(void)
 
     /* Recompute SYSCLK from the RCC registers as a cross-check of the clock setup */
     SystemCoreClockUpdate();
+    g_sysclk = SystemCoreClock;
     usart1_puts("sysclk from RCC registers: ");
     usart1_putu(SystemCoreClock);
     usart1_puts(" Hz\n");
@@ -41,13 +52,17 @@ int main(void)
             usart1_puthex(addr);
             usart1_puts("\n");
             found++;
+            g_scan_mask |= (1u << addr);
+            g_scan_count++;
         } else if (rc < 0) {
             usart1_puts("  bus error at 0x");
             usart1_puthex(addr);
             usart1_puts(" - recovering\n");
+            g_scan_errors++;
             i2c1_recover();
         }
     }
+    g_scan_done = 1u;
     usart1_puts("devices: ");
     usart1_putu((uint32_t)found);
     usart1_puts(" (expect 0x19, 0x69, 0x77, 0x40)\n");
