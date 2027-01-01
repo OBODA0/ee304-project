@@ -15,6 +15,8 @@
 #include "board.h"
 #include "clock.h"
 #include "systick.h"
+#include "i2c.h"
+#include "ina219.h"
 
 volatile uint32_t g_link_tx;
 volatile uint32_t g_link_rx;
@@ -24,6 +26,14 @@ volatile char     g_link_lasttx[32];
 volatile uint32_t g_link_aux_high;
 volatile uint32_t g_link_aux_low;
 volatile uint32_t g_link_ticks;
+volatile int32_t  g_link_ina_mv;
+volatile int32_t  g_link_ina_ma;
+volatile int32_t  g_link_ina_mv_min;
+volatile int32_t  g_link_ina_ma_max;
+volatile uint32_t g_link_ina_reads;
+
+static int32_t w_mv_min;
+static int32_t w_ma_max;
 
 static void usart2_init(uint32_t baud)
 {
@@ -90,6 +100,10 @@ int main(void)
 {
     (void)clock_init();
     (void)systick_init();
+    i2c1_init();
+    (void)ina219_init();
+    w_mv_min = 99999;
+    w_ma_max = -1;
 
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN;
     /* M0 = PB4, M1 = PB5: outputs, low (transmission mode) */
@@ -106,6 +120,7 @@ int main(void)
 
     uint32_t last_tx = millis();
     uint32_t last_blink = millis();
+    uint32_t last_ina = millis();
     uint32_t n = 0U;
     uint32_t on = 0U;
     uint8_t rxpos = 0U;
@@ -133,8 +148,25 @@ int main(void)
             g_link_aux_low++;
         }
 
+        if ((uint32_t)(now - last_ina) >= 20U) {
+            int32_t mv = 0;
+            int32_t ma = 0;
+            last_ina = now;
+            if (ina219_read(&mv, &ma) == 0) {
+                g_link_ina_mv = mv;
+                g_link_ina_ma = ma;
+                if (mv < w_mv_min) { w_mv_min = mv; }
+                if (ma > w_ma_max) { w_ma_max = ma; }
+                g_link_ina_reads++;
+            }
+        }
+
         if ((uint32_t)(now - last_tx) >= 1000U) {
             last_tx = now;
+            g_link_ina_mv_min = w_mv_min;
+            g_link_ina_ma_max = w_ma_max;
+            w_mv_min = 99999;
+            w_ma_max = -1;
             n++;
             send_line(n);
             g_link_tx++;

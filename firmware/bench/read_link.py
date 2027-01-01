@@ -84,8 +84,14 @@ def main():
             auxlow = mdw(sock, syms["g_link_aux_low"])
             rxbuf = mdw_buf(sock, syms["g_link_rxbuf"], 64).split(b"\0")[0].decode("ascii", "replace")
             lasttx = mdw_buf(sock, syms["g_link_lasttx"], 32).split(b"\0")[0].decode("ascii", "replace")
-            print("t=%d  sent %d  rx_bytes %d  aux %d  aux_low %d  ticks %d  last_tx %r  last_rx %r" % (
-                i, tx, rx, aux, auxlow, ticks, lasttx, rxbuf))
+
+            def s32(v):
+                return v - (1 << 32) if v >= (1 << 31) else v
+
+            imin = s32(mdw(sock, syms["g_link_ina_mv_min"]))
+            imax = s32(mdw(sock, syms["g_link_ina_ma_max"]))
+            print("t=%d  sent %d  rx_bytes %d  aux %d  aux_low %d  ticks %d  ina_min_mV %d  ina_max_mA %d  last_tx %r  last_rx %r" % (
+                i, tx, rx, aux, auxlow, ticks, imin, imax, lasttx, rxbuf))
             time.sleep(1.0)
     finally:
         try:
