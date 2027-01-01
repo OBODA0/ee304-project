@@ -2,13 +2,14 @@
 """Live monitor of every wired module over the ST-LINK SWD link.
 
 Reads the RAM slots that firmware/bench/all_test.c updates (GPS NMEA parse,
-GY-63/MS5611 barometer, INA219 monitor) and prints one line per second.
+GY-63/MS5611 barometer, INA219 monitor) and prints one table row per second.
 
-Start OpenOCD first? No - the script starts its own OpenOCD (SWD, 1 MHz),
-connects to its telnet server (port 4444) and polls the RAM slots.
+Starts its own OpenOCD (SWD, 1 MHz), connects to its telnet server (port 4444)
+and polls the RAM slots.
 
 Usage (from the firmware/ directory, board running build/all_test.bin):
-    python3 bench/stream_all.py
+    python3 bench/stream_all.py           # table only
+    python3 bench/stream_all.py --nmea    # also show the last NMEA sentence
 """
 import os
 import re
@@ -22,6 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ELF = os.path.join(HERE, "..", "build", "all_test.elf")
 
 CHIP_NAMES = {0: "?", 1: "MS5611", 2: "MS5607"}
+
+HEADER = ("time      up   fix sats          lat           lon   alt_m  press_hPa "
+          "temp_C  chip     bus_mV    mA   gga  bad  err")
 
 
 def load_symbols(elf):
@@ -39,8 +43,11 @@ def start_openocd():
         ["openocd",
          "-f", "interface/stlink.cfg", "-c", "transport select hla_swd",
          "-f", "target/stm32f4x.cfg", "-c", "adapter speed 1000", "-c", "init"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     for _ in range(80):
+        if proc.poll() is not None:
+            err = (proc.stderr.read() or "").strip().splitlines()
+            raise SystemExit("openocd exited: %s" % (" / ".join(err[-3:]) if err else "no ST-LINK?"))
         try:
             sock = socket.create_connection(("127.0.0.1", 4444), timeout=0.5)
         except OSError:
@@ -75,11 +82,9 @@ def mdw(sock, addr):
 
 
 def mdw_buf(sock, addr, nbytes):
-    words = (nbytes + 3) // 4
     out = b""
-    for i in range(words):
-        v = mdw(sock, addr + i * 4)
-        out += v.to_bytes(4, "little")
+    for i in range((nbytes + 3) // 4):
+        out += mdw(sock, addr + i * 4).to_bytes(4, "little")
     return out[:nbytes]
 
 
@@ -87,28 +92,22 @@ def s32(v):
     return v - (1 << 32) if v & 0x80000000 else v
 
 
-def fmt_coord(e7):
-    if e7 == 0:
-        return "        -"
-    return "%+.7f" % (e7 / 1e7)
-
-
 def main():
+    show_nmea = "--nmea" in sys.argv
     syms = load_symbols(ELF)
     need = ["g_gps_lines", "g_gps_gga", "g_gps_rmc", "g_gps_fix", "g_gps_sats",
             "g_gps_lat_e7", "g_gps_lon_e7", "g_gps_alt_cm", "g_gps_bad",
             "g_gps_last", "g_baro_press_pa", "g_baro_temp_c_x100",
-            "g_baro_reads", "g_baro_errors", "g_ina_bus_mv", "g_ina_ma",
-            "g_ina_reads", "g_ina_errors", "g_uptime_s", "g_ms_chip"]
+            "g_baro_errors", "g_ina_bus_mv", "g_ina_ma",
+            "g_ina_errors", "g_uptime_s", "g_ms_chip"]
     missing = [n for n in need if n not in syms]
     if missing:
         raise SystemExit("missing symbols in %s: %s" % (ELF, ", ".join(missing)))
 
     proc, sock = start_openocd()
     print("EE304 bench live monitor over ST-LINK SWD (1 Hz) - Ctrl-C to stop")
-    print("time      up   fix  sats  lat          lon           alt(m)   "
-          "baro hPa     temp C  chip     ina mV   mA   gga   bad  err")
-    print("-" * 132)
+    print(HEADER)
+    print("-" * len(HEADER))
     try:
         while True:
             up = mdw(sock, syms["g_uptime_s"])
@@ -124,13 +123,15 @@ def main():
             chip = CHIP_NAMES.get(mdw(sock, syms["g_ms_chip"]), "?")
             mv = s32(mdw(sock, syms["g_ina_bus_mv"]))
             ma = s32(mdw(sock, syms["g_ina_ma"]))
-            berr = mdw(sock, syms["g_baro_errors"]) + mdw(sock, syms["g_ina_errors"])
+            err = mdw(sock, syms["g_baro_errors"]) + mdw(sock, syms["g_ina_errors"])
             now = datetime.now().strftime("%H:%M:%S")
-            print("%s %4d  %d  %4d  %-12s %-13s %8.2f  %8.2f  %6.2f  %-7s  %5d  %4d  %4d  %3d  %3d" % (
-                now, up, fix, sats, fmt_coord(lat), fmt_coord(lon), alt,
-                press, temp, chip, mv, ma, gga, bad, berr))
-            line = mdw_buf(sock, syms["g_gps_last"], 96).split(b"\0")[0].decode("ascii", "replace")
-            print("          last NMEA: %s" % (line if line else "-"))
+            lat_s = "%+.7f" % (lat / 1e7) if lat else "-"
+            lon_s = "%+.7f" % (lon / 1e7) if lon else "-"
+            print("%s %4d  %4d %4d  %12s %12s  %6.2f  %9.2f  %6.2f  %-7s  %6d  %4d  %4d %4d  %3d" % (
+                now, up, fix, sats, lat_s, lon_s, alt, press, temp, chip, mv, ma, gga, bad, err))
+            if show_nmea:
+                line = mdw_buf(sock, syms["g_gps_last"], 96).split(b"\0")[0].decode("ascii", "replace")
+                print("           NMEA: %s" % (line if line else "-"))
             sys.stdout.flush()
             time.sleep(1.0)
     except KeyboardInterrupt:
