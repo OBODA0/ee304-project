@@ -139,14 +139,22 @@ $(BUILD)/e22_link.elf: $(BUILD)/e22_link.o $(BUILD)/clock.o $(BUILD)/systick.o \
                        $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
-.PHONY: linkbench
 
-.PHONY: powerbench
+# Field telemetry over the E22 (GPS + baro + INA -> LoRa once a second) — standalone target
+field_test: $(BUILD)/field_test.bin
+	$(SIZE) $(BUILD)/field_test.elf
 
-.PHONY: e22bench
+$(BUILD)/field_test.elf: $(BUILD)/field_test.o $(BUILD)/clock.o $(BUILD)/systick.o \
+                         $(BUILD)/usart.o $(BUILD)/led.o $(BUILD)/i2c.o $(BUILD)/ms5611.o \
+                         $(BUILD)/ina219.o $(BUILD)/system_stm32f4xx.o $(BUILD)/startup_stm32f411xe.o
+	$(CC) $(LDFLAGS) $^ -o $@
 
-.PHONY: iobench
+# short bench aliases — with real prerequisites (a .PHONY name with no rule is a silent no-op)
+.PHONY: linkbench powerbench e22bench iobench fieldbench
+linkbench: e22_link
+powerbench: power_test
+e22bench: e22_test
+iobench: io_test
+fieldbench: field_test
 
-.PHONY: sdbench
-
-.PHONY: all size flash clean bench
+.PHONY: sdbench monitor gpsbench all size flash clean bench
