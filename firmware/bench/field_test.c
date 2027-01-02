@@ -8,8 +8,8 @@
  *  - GPS (GY-NEO7MV) on USART1 PA9/PA10 at 9600: NMEA GGA/RMC + UBX queries
  *  - GY-63 (MS5611/MS5607, 0x77) on I2C1: pressure + temperature, 1 Hz
  *  - INA219 (0x40) on I2C1: bus voltage + current, 1 Hz
- *  - line: t=<s> p=<Pa> tc=<C*100> bus=<mV> ma=<mA> fix=<0-3> sat=<n>
- *          lat=<e7> lon=<e7> alt=<cm>\r\n
+ *  - line: t=<s> p=<Pa> tc=<C*100> bus=<mV> ma=<mA> fix=<0/1> sat=<n>
+ *          nsv=<n> gfix=<0-3> ant=<0-4> lat=<e7> lon=<e7> alt=<cm>\r\n
  *
  * Build:  make field_test
  * Flash:  st-flash --reset write build/field_test.bin 0x08000000
@@ -143,6 +143,9 @@ static void field_send(void)
     put_s(" ma="); put_i(g_ina_ma);
     put_s(" fix="); put_u(g_gps_fix);
     put_s(" sat="); put_u(g_gps_sats);
+    put_s(" nsv="); put_u(g_ubx_numsv);
+    put_s(" gfix="); put_u(g_ubx_gpsfix);
+    put_s(" ant="); put_u(g_ubx_ant_status);
     put_s(" lat="); put_i(g_gps_lat_e7);
     put_s(" lon="); put_i(g_gps_lon_e7);
     put_s(" alt="); put_i(g_gps_alt_cm);
