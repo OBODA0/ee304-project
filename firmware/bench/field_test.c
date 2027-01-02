@@ -99,6 +99,19 @@ static void usart2_putc(uint8_t b)
     USART2->DR = (uint32_t)b;
 }
 
+static void buzzer_init(void)
+{
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+    GPIOB->MODER = (GPIOB->MODER & ~(3U << (7U * 2U))) | (1U << (7U * 2U));
+    GPIOB->OTYPER &= ~(1U << 7U);
+    GPIOB->BSRR = (1U << (7U + 16U));      /* low */
+}
+
+static void buzzer_set(int on)
+{
+    GPIOB->BSRR = on ? (1U << 7U) : (1U << (7U + 16U));
+}
+
 static void put_s(const char *s)
 {
     while (*s != '\0') {
@@ -490,6 +503,7 @@ int main(void)
     usart2_init(9600U);
     i2c1_init();
     led_init();
+    buzzer_init();
     led_set(500U);
 
     g_baro_status = (uint32_t)ms5611_init();
@@ -497,6 +511,8 @@ int main(void)
 
     uint32_t last_breath = millis();
     uint32_t last_sensor = millis();
+    uint32_t beep_until = 0U;
+    uint32_t fix_prev = 0U;
     uint32_t last_ubx = millis();
     uint32_t last_ver = millis();
     uint16_t duty = 0U;
@@ -590,6 +606,19 @@ int main(void)
             }
 
             field_send();
+
+            /* beep once when a GPS fix is acquired */
+            uint32_t fixnow = (g_gps_fix != 0U || g_ubx_gpsfix >= 2U) ? 1U : 0U;
+            if (fixnow != 0U && fix_prev == 0U) {
+                buzzer_set(1);
+                beep_until = now + 200U;
+            }
+            fix_prev = fixnow;
+        }
+
+        if (beep_until != 0U && (int32_t)(now - beep_until) >= 0) {
+            buzzer_set(0);
+            beep_until = 0U;
         }
     }
 }
