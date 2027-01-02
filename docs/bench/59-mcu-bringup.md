@@ -110,3 +110,22 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
   TX power 30 dBm (level0), channel 23 → 433.125 MHz, config `000000620017030000`.
   LoRa 2 (ground station) and the air link test wait for the USB-TTL adapter and the 5 V rail.
 - BMI088 not yet delivered — deferred.
+- 2027-01-02 — E22 air link (`firmware/bench/e22_link.c`, `read_link.py`; 0d27409, e56e564):
+  payload USART2 PA2/PA3 9600 8N1, M0 PB4 = 0, M1 PB5 = 0, sends `PING n\r\n` once a second;
+  samples AUX and the INA219 every 20 ms.
+  - PC -> ground -> air -> payload works: wrote `HELLO 1/2/3` at 9600 -> 27 bytes in the RX
+    buffer (last line `HELLO 3`); later `HELLO5V` -> `last_rx HELLO5V`.
+  - payload -> air -> ground -> PC: 0 bytes in 6-8 s listens at 9600 while the payload sent
+    `PING` once a second. Payload AUX low every second; INA219: rail 4.77 V idle -> 3.86 V at
+    the 540 mA TX pulse (470 uF cap fitted). With ST-LINK 5 V (battery removed): min 4.696 V,
+    INA219 current 0 (current enters past the shunt).
+  - PC serial echo: every write to /dev/ttyUSB0 returns on the same port ~20 ms later
+    (16 B -> 16 B at 20.1 ms; 13 -> 13; 9 -> 9) with the module seated, no jumper wire.
+  - Adapter header TXD<->RXD jumper loopback: 15/15 bytes (module seated or not not certain).
+  - One burst of ~2975 bytes of binary junk landed in the payload RX slot (rx 27 -> 3002);
+    last 62 B hex `000100000940...`, mostly 0x00. Circumstances not established.
+  - Desktop review 2027-01-02 (issue #83): payload firmware clean; the echo is wire-speed
+    (16 B at 9600 = 16.7 ms; an air round trip at 2.4 kbps is >= 150 ms) -> suspect a short
+    between the adapter TXD and RXD nets (E15-USB-T2 socket pins 3-4, CH340X pins 8-9) or the
+    ground module TXD path. Ground module config not read yet; mode jumpers (8-9 M1, 10-11 M0)
+    must both be fitted for mode 0.
