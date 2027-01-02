@@ -5,6 +5,7 @@ Sources of truth:
   - docs/blueprint.canvas (38 nodes = 6 groups + 32 text cards, 26 edges)
   - issue #48 resolution (perfboard build + final pin map)
   - issue #64 acceptance criteria
+  - issue #80: pin layout of hardware/easyeda/Payload_Carrier.sch is the reference pin map
 Re-run from the repo root:  python3 hardware/make_schematic.py
 Output is deterministic (no timestamps), so `git diff` shows real changes only.
 """
@@ -160,14 +161,6 @@ def led_h(x, y, color=BODY):
     top.append(line(x + 20, y - 19, x + 21, y - 21, color, 1.2))
 
 
-def button_h(x1, x2, y, color=BODY):
-    top.append(line(x1, y, x1 + 8, y, color, 1.5))
-    top.append(f'<circle cx="{fmt(x1+11)}" cy="{fmt(y)}" r="3" fill="#ffffff" stroke="{color}" stroke-width="1.4"/>')
-    top.append(f'<circle cx="{fmt(x2-11)}" cy="{fmt(y)}" r="3" fill="#ffffff" stroke="{color}" stroke-width="1.4"/>')
-    top.append(line(x1 + 10, y - 9, x2 - 8, y - 11, color, 1.6))
-    top.append(line(x2 - 8, y, x2, y, color, 1.5))
-
-
 def box(x, y, w, h, title=None, lines=None, tfont=12.5, tfill=INK, fill="#ffffff",
         stroke=BOX_BD, dash=None, pad=14, tdy=22, lstart=42, lstep=14.5, lsize=9.3,
         lfill=BODY, tx=None, lx=None, title_lines=None, rx=5):
@@ -200,7 +193,7 @@ def panel(x, y, w, h, title, sub=None):
 elems.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>')
 elems.append(text(28, 34, "EE304 payload — hardware schematic", size=20, fill=INK, weight="bold"))
 elems.append(text(28, 55,
-                  "STM32F411CEU6 BlackPill V3.1 · perfboard (#48) · 2S 18650 → 2S BMS → DC131 → L7805 → INA219 → 5 V → onboard LDO 3.3 V · rev 2026-12-29",
+                  "STM32F411CEU6 BlackPill V3.1 · perfboard (#48) · 2S 18650 → 2S BMS → DC131 → L7805 → INA219 → 5 V → onboard LDO 3.3 V · pin map rev 2027-01-01 (#80)",
                   size=10.6, fill=MUTED))
 
 # legend
@@ -230,7 +223,7 @@ panel(1380, 76, 596, 440, "SENSING — IMU · barometer", "I2C1: PB8 SCL / PB9 S
 panel(564, 546, 850, 470, "5 V MODULES — LoRa TX · microSD · GPS",
       "5 V rail after INA219 · 100 nF + bulk cap at each VCC · USART/SPI 3.3 V logic")
 panel(1434, 546, 542, 470, "USER I/O — LED · buzzer · KEY · battery sense",
-      "status LED + buzzer in build · separation servo deferred (#67)")
+      "LED1 PB0 + LED2 PB1 + buzzer in build · onboard KEY (PA0) · separation servo deferred (#67)")
 panel(24, 1036, 1952, 266, "GROUND STATION — off-payload (separate board; not part of payload perfboard)",
       "second E22-400T30D-V2 + 3 dBi antenna → E15-USB-T2 USB-TTL → PC · external 5 V 2 A for ground E22 · common ground")
 
@@ -301,49 +294,57 @@ box(40, 920, 480, 76, "Grounding",
 # ================================================================ MCU PANEL
 # LDO
 box(580, 300, 190, 96, "BlackPill LDO (onboard)",
-    ["250 mA · 5 V → 3.3 V", "37.3 mA typ / 72.6 mA pk", "29 % of 250 mA"],
+    ["250 mA · 5 V → 3.3 V", "41.8 mA typ / 77.1 mA pk", "31 % incl. LED2 (#80)"],
     tfont=10.8, lstart=58, lstep=13, lsize=8.2)
 elems.append(text(590, 340, "5 V", size=8.2, fill=C_5V))
 elems.append(text(760, 340, "3.3 V", size=8.2, fill=C_3V3, anchor="end"))
 
-# ST-LINK
-box(580, 410, 190, 96, "ST-LINK V2 — SWD",
-    ["PC USB", "3V3 VAPP: NC when powered"],
+# ST-LINK — 3-pin SWD header: SWDIO, SWCLK, GND only (no NRST, no 3.3 V VAPP) (#80)
+box(580, 410, 190, 96, "ST-LINK V2 — SWD (3-pin)",
+    ["PC USB", "no NRST · no 3.3 V VAPP"],
     tfont=10.8, tdy=20, lstart=38, lstep=14, lsize=8.4)
-for py, lab in [(432, "SWDIO"), (450, "SWCLK"), (468, "NRST")]:
+for py, lab in [(440, "SWDIO"), (462, "SWCLK")]:
     pinlabel(770, py, lab, "right", size=8.6)
-elems.append(text(606, 480, "PA13 / PA14 / NRST", size=8.2, fill=MUTED))
+elems.append(text(606, 486, "PA13 / PA14 · J8 GND to star GND", size=8.2, fill=MUTED))
 
 # BlackPill
 box(860, 132, 400, 340, "STM32F411CEU6 BlackPill V3.1", fill="#ffffff", stroke="#1e293b")
 elems.append(text(874, 170, "100 MHz · 512 KB flash · 128 KB SRAM · 25 MHz HSE / 32 kHz LSE",
                   size=8.5, fill=MUTED))
-elems.append(text(874, 452, "free: PA5–PA7 · PA15 · PB10 · PB1 · PC13",
+elems.append(text(874, 440, "free: PA5–PA7 · PA15 · PB10 · PC13 · NRST not wired (#80)",
                   size=8.6, fill=MUTED))
-elems.append(text(874, 464, "PA5 held for future servo (#67); no servo wiring now",
+elems.append(text(874, 453, "PA5 held for future servo (#67); no servo wiring now",
                   size=7.8, fill=MUTED))
 
-bb_left = [(182, "5V"), (205, "GND"), (235, "NRST"), (257, "PA13 · SWDIO"),
-           (279, "PA14 · SWCLK"), (300, "PA0 · EXTI0"), (325, "PA4 · ADC1_IN4"), (348, "3V3")]
+bb_left = [(182, "5V"), (204, "GND"), (226, "PA13 · SWDIO"), (248, "PA14 · SWCLK"),
+           (270, "PA0 · KEY (onboard)"), (292, "PA1 · PPS"), (314, "PA4 · ADC1_IN4"), (348, "3V3")]
 for py, lab in bb_left:
     pinlabel(860, py, lab, "left", size=8.8)
-bb_right = [(182, "PB8 · SCL"), (200, "PB9 · SDA"), (217, "PB12 · CS"), (235, "PB13 · SCK"),
-            (252, "PB14 · MISO"), (270, "PB15 · MOSI"), (287, "PA9 · TX"), (305, "PA10 · RX"),
-            (322, "PA2 · TX"), (340, "PA3 · RX"), (357, "PB4 · M0"), (375, "PB5 · M1"),
-            (392, "PB6 · AUX"), (410, "PB0 · LED"), (427, "PB7 · BUZ")]
+bb_right_spec = [
+    ("PB8 · SCL", "I2C1_SCL", C_I2C), ("PB9 · SDA", "I2C1_SDA", C_I2C),
+    ("PB12 · CS", "SPI2_CS", C_SPI), ("PB13 · SCK", "SPI2_SCK", C_SPI),
+    ("PB14 · MISO", "SPI2_MISO", C_SPI), ("PB15 · MOSI", "SPI2_MOSI", C_SPI),
+    ("PA9 · TX", "USART1_TX", C_U1), ("PA10 · RX", "USART1_RX", C_U1),
+    ("PA2 · TX", "USART2_TX", C_U2), ("PA3 · RX", "USART2_RX", C_U2),
+    ("PB4 · M0", "E22_M0", C_GPIO), ("PB5 · M1", "E22_M1", C_GPIO),
+    ("PB6 · AUX", "E22_AUX", C_GPIO), ("PB0 · LED1", "PB0_LED", C_GPIO),
+    ("PB1 · LED2", "PB1_LED", C_GPIO), ("PB3 · INT2", "IMU_INT2", C_GPIO),
+    ("PA8 · INT1", "IMU_INT1", C_GPIO), ("PB7 · BUZ", "PB7_BZ", C_GPIO),
+]
+bb_right = [(180 + i * 16, lab) for i, (lab, _tag, _c) in enumerate(bb_right_spec)]
 for py, lab in bb_right:
     pinlabel(1260, py, lab, "right", size=8.8)
 
 # ================================================================ SENSING PANEL
-box(1404, 124, 280, 185, "BMI088 Shuttle 3.0 — IMU",
+box(1404, 124, 260, 185, "BMI088 Shuttle 3.0 — IMU",
     ["accel ±24 g · 0x19", "gyro ±2000 dps · 0x69", "no magnetometer",
      "wake: 7C=00 · 7D=04 · 41=03", "SDO → 3V3 = 0x69 (low → 0x68)",
-     "CS/GPIO5 straps: verify I2C"],
+     "CS/GPIO5 straps: verify I2C", "INT1 → PA8 · INT2 → PB3 (#80)"],
     tfont=11.0, lstart=44, lstep=14.2, lsize=8.7, tx=1472)
 for py, lab in [(166, "VCC"), (182, "SCL"), (200, "SDA")]:
     pinlabel(1404, py, lab, "left", size=8.8)
-pinlabel(1684, 170, "SDO", "right", size=8.8)
-pinlabel(1684, 260, "GND", "right", size=8.8)
+for py, lab in [(170, "SDO"), (196, "INT1"), (214, "INT2"), (260, "GND")]:
+    pinlabel(1664, py, lab, "right", size=8.8)
 
 box(1404, 330, 280, 160, "GY-63 MS5611 — barometer",
     ["24-bit pressure 10–1200 mbar", "10 cm altitude",
@@ -390,7 +391,7 @@ for py, lab in [(862, "VCC"), (880, "GND"), (900, "CS"), (918, "SCK"), (936, "MI
 box(1000, 700, 400, 210, "GY-NEO7MV — GPS",
     ["5 V · MS621FE backup · 67 mA", "USART1 9600 bps · NMEA/UBX",
      "3.3 V TTL UART", "TXD→PA10 (RX) · RXD→PA9 (TX)",
-     "PPS optional — not wired", "100 µF + 100 nF at VCC"],
+     "PPS → PA1 (GPS_PPS, #80)", "100 µF + 100 nF at VCC"],
     tfont=11.2, lstart=44, lstep=14.6, lsize=8.8, tx=1064)
 for py, lab in [(744, "VCC"), (762, "GND"), (786, "TXD"), (804, "RXD"), (828, "PPS")]:
     pinlabel(1000, py, lab, "left", size=8.6)
@@ -401,10 +402,11 @@ box(1000, 925, 400, 75, "5 V decoupling (draw at module VCC–GND)",
     tfont=9.8, tdy=20, lstart=38, lstep=13.5, lsize=8.4)
 
 # ================================================================ USER I/O PANEL
-box(1450, 600, 240, 150, "Status LED — PB0 / TIM3_CH3 PWM",
-    ["3.3 V domain · ~4.5 mA", "PWM brightness (course PWM requirement)",
-     "anode ← 330 Ω ← PB0; cathode → GND"],
-    tfont=10.8, tdy=22, lstart=104, lstep=14, lsize=8.4)
+box(1450, 600, 240, 190, "Status LEDs — LED1 PB0 · LED2 PB1",
+    [], tfont=10.8, tdy=22, lstart=104, lstep=14, lsize=8.4)
+elems.append(text(1464, 744, "3.3 V domain · ~4.5 mA each", size=8.4, fill=BODY))
+elems.append(text(1464, 758, "LED1: PB0 TIM3_CH3 PWM · LED2: PB1 GPIO", size=8.4, fill=BODY))
+elems.append(text(1464, 772, "330 Ω in series with each anode; cathode → GND", size=8.4, fill=BODY))
 
 box(1760, 600, 200, 150, "Buzzer — PB7 · TIM4 PWM",
     ["3.3 V module", "< 1 mA trigger", "alarm tone", "recovery beacon"],
@@ -412,9 +414,10 @@ box(1760, 600, 200, 150, "Buzzer — PB7 · TIM4 PWM",
 for py, lab in [(644, "VCC"), (674, "I/O"), (704, "GND")]:
     pinlabel(1760, py, lab, "left", size=8.6)
 
-box(1450, 770, 240, 140, "KEY button — PA0 / EXTI0",
-    ["PA0 → GND · internal pull-up", "EXTI0 · debounced in firmware", "mode cycle to FSM"],
-    tfont=10.8, tdy=22, lstart=106, lstep=13, lsize=8.4)
+box(1450, 800, 240, 140, "KEY — onboard BlackPill button (PA0)",
+    ["no external KEY net and no KEY header (#80)", "PA0 / EXTI0 or polling · debounced",
+     "mode cycle to FSM", "polarity to verify: assumed active-high"],
+    tfont=10.8, tdy=22, lstart=52, lstep=15, lsize=8.4)
 
 box(1760, 770, 200, 240, None,
     ["8.4 V → 2.80 V max", "Vbat = ADC/4095 × 3.3 × 3"],
@@ -504,13 +507,11 @@ wire([(930, 1174), (1000, 1174)], C_U2, 2.0)        # E15 USB -> PC
 wire([(570, 1126), (586, 1126)], C_5V, 2.0)         # external 5 V to ground E22
 
 # ---- local user I/O circuits
-# LED circuit (y=662)
-wire([(1510, 662), (1524, 662)], C_GPIO, 1.9)
-wire([(1566, 662), (1590, 662)], C_GPIO, 1.9)
-wire([(1624, 662), (1650, 662)], C_GND, 1.9)
-# KEY circuit (y=836)
-wire([(1510, 836), (1538, 836)], C_GPIO, 1.9)
-wire([(1572, 836), (1610, 836)], C_GND, 1.9)
+# LED1 circuit (y=662) and LED2 circuit (y=702) — PA0 KEY is onboard, no external circuit (#80)
+for ly in (662, 702):
+    wire([(1510, ly), (1524, ly)], C_GPIO, 1.9)
+    wire([(1566, ly), (1590, ly)], C_GPIO, 1.9)
+    wire([(1624, ly), (1650, ly)], C_GND, 1.9)
 # divider (node x=1796, cap branch x=1836)
 wire([(1796, 824), (1796, 828)], C_PWR, 1.9)
 wire([(1796, 856), (1796, 878)], C_PWR, 1.9)
@@ -521,9 +522,9 @@ wire([(1836, 920), (1836, 942), (1796, 942)], C_GND, 1.7)
 wire([(1836, 878), (1866, 878)], C_GPIO, 1.7)
 
 # ---- GND / pin-to-tag links
-wire([(860, 205), (846, 205)], C_GND, 1.8)          # BlackPill GND pin -> symbol
+wire([(860, 204), (846, 204)], C_GND, 1.8)          # BlackPill GND pin -> symbol
 wire([(660, 506), (660, 524)], C_GND, 1.8)          # ST-LINK GND pin -> symbol
-wire([(1684, 260), (1698, 260)], C_GND, 1.8)        # BMI088 GND -> symbol
+wire([(1664, 260), (1678, 260)], C_GND, 1.8)        # BMI088 GND -> symbol
 wire([(1684, 410), (1698, 410)], C_GND, 1.8)        # MS5611 GND -> symbol
 wire([(646, 668), (628, 668)], C_GND, 1.8)          # E22 GND -> symbol
 wire([(646, 880), (628, 880)], C_GND, 1.8)          # microSD GND -> symbol
@@ -536,19 +537,18 @@ wire([(340, 835), (350, 835)], C_GND, 1.8)
 wire([(340, 755), (346, 755)], C_3V3, 1.8)
 wire([(340, 775), (346, 775)], C_I2C, 1.8)
 wire([(340, 795), (346, 795)], C_I2C, 1.8)
-# BMI088 SDO strap
-wire([(1684, 170), (1702, 170)], C_3V3, 1.8)
-# MCU left-side tags
-for py in [235, 257, 279, 300, 325]:
+# BMI088 SDO strap + interrupt lines to PA8 / PB3
+wire([(1664, 170), (1682, 170)], C_3V3, 1.8)
+wire([(1664, 196), (1682, 196)], C_GPIO, 1.8)
+wire([(1664, 214), (1682, 214)], C_GPIO, 1.8)
+# MCU left-side tags (PA13 SWDIO, PA14 SWCLK, PA1 PPS, PA4 battery ADC)
+for py in [226, 248, 292, 314]:
     wire([(850, py), (860, py)], C_GPIO, 1.7)
 # MCU right-side tags
-mcu_right = [(217, C_SPI), (235, C_SPI), (252, C_SPI), (270, C_SPI),
-             (287, C_U1), (305, C_U1), (322, C_U2), (340, C_U2),
-             (357, C_GPIO), (375, C_GPIO), (392, C_GPIO), (410, C_GPIO), (427, C_GPIO)]
-for py, col in mcu_right:
+for (tagtext, col), (py, _lab) in zip([(t, c) for _l, t, c in bb_right_spec], bb_right):
     wire([(1260, py), (1272, py)], col, 1.7)
 # ST-LINK tags
-for py in [432, 450, 468]:
+for py in [440, 462]:
     wire([(770, py), (790, py)], C_GPIO, 1.7)
 # E22 tags
 for py, col in [(648, C_5V), (694, C_U2), (713, C_U2), (739, C_GPIO), (758, C_GPIO), (777, C_GPIO)]:
@@ -581,15 +581,15 @@ dot(350, 835, C_GND)
 gnd(220, 516)                # DC131 OUT- return
 gnd(210, 692)                # L7805 GND
 gnd(350, 855)                # INA219 A0 + A1 + GND (0x40)
-gnd(846, 205)                # BlackPill GND pin
+gnd(846, 204)                # BlackPill GND pin
 gnd(660, 524)                # ST-LINK GND
-gnd(1698, 260)               # BMI088 GND
+gnd(1678, 260)               # BMI088 GND
 gnd(1698, 410)               # MS5611 GND
 gnd(628, 668)                # E22 GND
 gnd(982, 762)                # GPS GND
 gnd(628, 880)                # microSD GND
-gnd(1650, 662)               # LED cathode -> GND
-gnd(1610, 836)               # KEY -> GND
+gnd(1650, 662)               # LED1 cathode -> GND
+gnd(1650, 702)               # LED2 cathode -> GND
 gnd(1796, 942)               # divider bottom -> GND
 gnd(1740, 704)               # buzzer GND
 
@@ -603,14 +603,16 @@ pin(580, 348, "left", C_5V)   # LDO IN
 pin(770, 348, "right", C_3V3)  # LDO OUT
 pin(660, 506, "bottom", C_GND)  # ST-LINK GND
 
-for py in [182, 205, 235, 257, 279, 300, 325, 348]:
+for py in [182, 204, 226, 248, 270, 292, 314, 348]:
     pin(860, py, "left")
-for py in [182, 200, 217, 235, 252, 270, 287, 305, 322, 340, 357, 375, 392, 410, 427]:
+for py, _lab in bb_right:
     pin(1260, py, "right")
-for py in [432, 450, 468]:
+for py in [440, 462]:
     pin(770, py, "right")
-for py in [166, 182, 200, 260]:
-    pin(1404 if py != 260 else 1684, py, "left" if py != 260 else "right")
+for py in [166, 182, 200]:
+    pin(1404, py, "left")
+for py in [170, 196, 214, 260]:
+    pin(1664, py, "right")
 for py in [372, 410, 430]:
     pin(1404, py, "left")
 for py in [648, 668, 694, 713, 739, 758, 777]:
@@ -625,19 +627,18 @@ for py in [1126, 1150, 1174, 1198]:
     pin(570, py, "right")
 for py in [1150, 1174, 1198]:
     pin(650, py, "left")
-pin(1684, 170, "right")  # BMI SDO
+# BMI088 SDO / INT1 / INT2 / GND pins are drawn in the loop above
 pin(930, 1174, "right")  # E15 USB
 pin(1000, 1174, "left")  # PC USB
 pin(976, 638, "right")   # E22 SMA
 pin(230, 1150, "right")  # ground antenna
 pin(290, 190, "right")   # pack -> offline charger link
 
-# LED and button symbols
-resistor_h(1524, 1566, 662, color=C_GPIO, label="330 Ω")
-led_h(1590, 662, color=C_GPIO)
-elems.append(text(1604, 646, "LED", size=8.2, fill=BODY, anchor="middle"))
-button_h(1538, 1572, 836, color=C_GPIO)
-elems.append(text(1555, 820, "KEY", size=8.2, fill=BODY, anchor="middle"))
+# LED symbols: LED1 (PB0) and LED2 (PB1), 330 Ω each
+for ly, lab in ((662, "LED1"), (702, "LED2")):
+    resistor_h(1524, 1566, ly, color=C_GPIO, label="330 Ω")
+    led_h(1590, ly, color=C_GPIO)
+    elems.append(text(1604, ly - 16, lab, size=8.2, fill=BODY, anchor="middle"))
 
 # divider symbols
 resistor_v(1796, 828, 856, color=C_PWR, label="20 kΩ")
@@ -656,32 +657,21 @@ elems.append(text(212, 416, "IN−", size=8.2, fill=C_GND, anchor="end"))
 elems.append(text(107, 500, "OUT+", size=8.2, fill=C_PWR))
 elems.append(text(212, 500, "OUT−", size=8.2, fill=C_GND, anchor="end"))
 
-# MCU left side
-tag(850, 235, "SWD_NRST", C_GPIO, anchor="right")
-tag(850, 257, "SWDIO", C_GPIO, anchor="right")
-tag(850, 279, "SWCLK", C_GPIO, anchor="right")
-tag(850, 300, "KEY_PA0", C_GPIO, anchor="right")
-tag(850, 325, "ADC_BAT", C_GPIO, anchor="right")
+# MCU left side (PA0 KEY has no external net: onboard BlackPill button)
+tag(850, 226, "SWDIO", C_GPIO, anchor="right")
+tag(850, 248, "SWCLK", C_GPIO, anchor="right")
+tag(850, 292, "GPS_PPS", C_GPIO, anchor="right")
+tag(850, 314, "ADC_BAT", C_GPIO, anchor="right")
 # MCU right side
-tag(1272, 217, "SPI2_CS", C_SPI)
-tag(1272, 235, "SPI2_SCK", C_SPI)
-tag(1272, 252, "SPI2_MISO", C_SPI)
-tag(1272, 270, "SPI2_MOSI", C_SPI)
-tag(1272, 287, "USART1_TX", C_U1)
-tag(1272, 305, "USART1_RX", C_U1)
-tag(1272, 322, "USART2_TX", C_U2)
-tag(1272, 340, "USART2_RX", C_U2)
-tag(1272, 357, "E22_M0", C_GPIO)
-tag(1272, 375, "E22_M1", C_GPIO)
-tag(1272, 392, "E22_AUX", C_GPIO)
-tag(1272, 410, "PB0_LED", C_GPIO)
-tag(1272, 427, "PB7_BZ", C_GPIO)
-# ST-LINK right side
-tag(790, 432, "SWDIO", C_GPIO)
-tag(790, 450, "SWCLK", C_GPIO)
-tag(790, 468, "SWD_NRST", C_GPIO)
-# Sensors straps
-tag(1702, 170, "3V3", C_3V3)
+for (tagtext, col), (py, _lab) in zip([(t, c) for _l, t, c in bb_right_spec], bb_right):
+    tag(1272, py, tagtext, col)
+# ST-LINK right side (3-pin header: no NRST)
+tag(790, 440, "SWDIO", C_GPIO)
+tag(790, 462, "SWCLK", C_GPIO)
+# Sensors straps + IMU interrupts
+tag(1682, 170, "3V3", C_3V3)
+tag(1682, 196, "IMU_INT1", C_GPIO, size=8.0)
+tag(1682, 214, "IMU_INT2", C_GPIO, size=8.0)
 # INA219 right side
 tag(346, 755, "3V3", C_3V3)
 tag(346, 775, "I2C1_SCL", C_I2C)
@@ -706,10 +696,10 @@ tag(640, 954, "SPI2_MOSI", C_SPI, anchor="right")
 tag(994, 744, "5V", C_5V, anchor="right")
 tag(994, 786, "USART1_RX", C_U1, anchor="right")
 tag(994, 804, "USART1_TX", C_U1, anchor="right")
-tag(994, 828, "PPS_NC", C_GPIO, anchor="right")
+tag(994, 828, "GPS_PPS", C_GPIO, anchor="right")
 # User I/O
 tag(1510, 662, "PB0_LED", C_GPIO, anchor="right")
-tag(1510, 836, "KEY_PA0", C_GPIO, anchor="right")
+tag(1510, 702, "PB1_LED", C_GPIO, anchor="right")
 tag(1866, 878, "ADC_BAT", C_GPIO)
 tag(1754, 644, "3V3", C_3V3, anchor="right")
 tag(1754, 674, "PB7_BZ", C_GPIO, anchor="right")
@@ -718,8 +708,8 @@ tag(586, 1126, "5V EXT 2A", C_5V)
 
 # ================================================================ FOOTER
 elems.append(text(28, 1316,
-                  "Generated by hardware/make_schematic.py from docs/blueprint.canvas (38 nodes: 6 groups + 32 text cards; 26 edges), issue #48 pin map and issue #64 — do not hand-edit. "
-                  "Perfboard build: separation servo deferred (#67); status LED PB0 + buzzer PB7 are IN the build.",
+                  "Generated by hardware/make_schematic.py from docs/blueprint.canvas (38 nodes: 6 groups + 32 text cards; 26 edges), issue #48 pin map, issue #64 and issue #80 (EasyEDA carrier pin map) — do not hand-edit. "
+                  "Perfboard build: separation servo deferred (#67); LED1 PB0 + LED2 PB1 + buzzer PB7 are IN the build; KEY is the onboard BlackPill button (no external net); SWD header has no NRST.",
                   size=8.6, fill="#64748b"))
 
 # ================================================================ ASSEMBLE
@@ -727,7 +717,7 @@ svg = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="svgTitle svgDesc">',
     '<title id="svgTitle">EE304 payload hardware schematic (perfboard build, issue #64)</title>',
-    '<desc id="svgDesc">Schematic of the EE304 payload: 2S 18650 pack, 2S BMS, DC131 DPST switch, L7805 5 V regulator, INA219 high-side monitor, 5 V rail, BlackPill V3.1 onboard 3.3 V LDO, STM32F411CEU6, BMI088 IMU, MS5611 barometer, microSD, GY-NEO7MV GPS, E22-400T30D-V2 LoRa TX, status LED on PB0, buzzer on PB7, KEY on PA0, PA4 battery divider, ST-LINK SWD, and the separate ground station. Generated by hardware/make_schematic.py.</desc>',
+    '<desc id="svgDesc">Schematic of the EE304 payload: 2S 18650 pack, 2S BMS, DC131 DPST switch, L7805 5 V regulator, INA219 high-side monitor, 5 V rail, BlackPill V3.1 onboard 3.3 V LDO, STM32F411CEU6, BMI088 IMU with INT1 on PA8 and INT2 on PB3, MS5611 barometer, microSD, GY-NEO7MV GPS with PPS on PA1, E22-400T30D-V2 LoRa TX, status LEDs LED1 on PB0 and LED2 on PB1, buzzer on PB7, onboard BlackPill KEY on PA0 (no external net), PA4 battery divider, 3-pin ST-LINK SWD header (SWDIO, SWCLK, GND; no NRST), and the separate ground station. Pin map per issue #80. Generated by hardware/make_schematic.py.</desc>',
     '<g id="panels">',
     *elems,
     '</g>',

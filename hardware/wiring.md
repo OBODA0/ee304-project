@@ -8,8 +8,11 @@ Scope of this build:
 
 - **Perfboard** payload (#48). Modules in hand: BlackPill V3.1, BMI088, MS5611, INA219, microSD,
   GY-NEO7MV GPS, E22-400T30D-V2, L7805, DC131, 2S BMS, 2S 18650 holder, TP4056 ×3.
-- **In the build:** status LED on PB0 (TIM3_CH3 PWM, 330 Ω to GND, 3.3 V domain) and active buzzer
-  on PB7 (TIM4 PWM, 3.3 V module). Both were restored to the blueprint in #72.
+- **In the build:** status LED1 on PB0 (TIM3_CH3 PWM, 330 Ω to GND, 3.3 V domain), status LED2 on
+  PB1 (GPIO, 330 Ω to GND), active buzzer on PB7 (TIM4 PWM, 3.3 V module). LED1 and the buzzer were
+  restored to the blueprint in #72; LED2, PA1 PPS, PA8/PB3 IMU interrupts and the 3-pin SWD header
+  come from the EasyEDA carrier schematic (`hardware/easyeda/Payload_Carrier.sch`) that #80 adopts as
+  the reference pin map.
 - **Not in the build:** separation servo — deferred to #67 / a future ADR. There is **no servo
   wiring, no servo power and no servo header** in this table or in `schematic.svg`. PA5 is left free
   (held for that future servo).
@@ -39,9 +42,10 @@ Scope of this build:
                                                                                 microSD 25 mA typ / 100 mA pk
                                                                                 GPS 67 mA
 
-3.3 V loads: STM32F411CEU6, BMI088 (VDD+VDDIO), MS5611 VCC, INA219 VCC, status LED (PB0 3.3 V
-domain via 330 Ω) and buzzer (VCC 3V3). Budget: 37.3 mA typ / 72.6 mA peak = 29 % of the 250 mA
-LDO (blueprint).
+3.3 V loads: STM32F411CEU6, BMI088 (VDD+VDDIO), MS5611 VCC, INA219 VCC, status LEDs (PB0 and PB1,
+3.3 V domain via 330 Ω each) and buzzer (VCC 3V3). Budget: 37.3 mA typ / 72.6 mA peak = 29 % of
+the 250 mA LDO (blueprint). LED2 (#80) adds ~4.5 mA when lit: 41.8 mA typ / 77.1 mA peak = 31 % of
+the 250 mA LDO — the blueprint figure plus one LED at ~4.5 mA, arithmetic only, not re-measured.
 
 5 V peak budget (blueprint): E22 515 mA + microSD 100 mA + GPS 67 mA + LDO 72.6 mA = 754.6 mA.
 L7805 dissipation at 8.4 V full pack: (8.4 − 5.0) × 0.755 ≈ 2.57 W (≈ 1.8 W at 7.4 V nominal).
@@ -75,8 +79,8 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 | `L7805_OUT_5V` | L7805 · OUT (pin 3) | INA219 · VIN+ | 5.0 V | TO-220 + heatsink; C2 100 µF + C3 0.1 µF from OUT to GND, close to pins |
 | `5V_RAIL` | INA219 · VIN− | 5 V rail → BlackPill · 5V pin; E22 · VCC; microSD · VCC; GPS · VCC | 5.0 V | high-side shunt monitor; 754.6 mA peak; decoupling at each module (C4–C9) |
 | `L7805_GND` | L7805 · GND (pin 2) | star GND | 0 V | TO-220 tab → heatsink (not a signal ground) |
-| `3V3_RAIL` | BlackPill · 3V3 pin (onboard 250 mA LDO OUT) | BMI088 · VDD + VDDIO; MS5611 · VCC; INA219 · VCC; buzzer · VCC | 3.3 V | 37.3 mA typ / 72.6 mA peak = 29 % of 250 mA |
-| `GND` (common) | all module GND pins, BlackPill GND, ST-LINK GND, INA219 GND, divider bottom, LED cathode, KEY return, buzzer GND | star GND | 0 V | star at L7805 GND pin / BMS P−; TP4056 chargers share no pack ground |
+| `3V3_RAIL` | BlackPill · 3V3 pin (onboard 250 mA LDO OUT) | BMI088 · VDD + VDDIO; MS5611 · VCC; INA219 · VCC; buzzer · VCC; LED1 + LED2 (via 330 Ω each) | 3.3 V | 37.3 mA typ / 72.6 mA peak (blueprint) = 29 % of 250 mA; + ~4.5 mA for LED2 → 41.8 / 77.1 mA = 31 % |
+| `GND` (common) | all module GND pins, BlackPill GND, ST-LINK GND, INA219 GND, divider bottom, LED1 and LED2 cathodes, buzzer GND | star GND | 0 V | star at L7805 GND pin / BMS P−; TP4056 chargers share no pack ground |
 
 ### 5 V module power pins and decoupling (explicit pin rows)
 
@@ -113,6 +117,13 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 | `INA219_VIN+` | L7805 · OUT (pin 3) | INA219 · VIN+ | 5.0 V | high-side shunt input |
 | `INA219_VIN−` | INA219 · VIN− | 5 V rail | 5.0 V | high-side shunt output → 5 V rail / loads |
 
+### BMI088 interrupts (#80)
+
+| Net | From (module · pin) | To (module · pin) | Rail | Notes |
+|---|---|---|---|---|
+| `IMU_INT1` | BMI088 · GPIO2/INT1 (P1 pin 6) | BlackPill · PA8 | 3.3 V | accel data-ready / wake interrupt → MCU input |
+| `IMU_INT2` | BMI088 · GPIO3/INT2 (P1 pin 7) | BlackPill · PB3 | 3.3 V | gyro interrupt → MCU input; **PB3 is JTDO** — firmware must set `SWJ = SWD-only` (2-bit, JTDO off) before using the pin |
+
 ### SPI2 bus (microSD on 5 V module with level shifting)
 
 | Net | From (module · pin) | To (module · pin) | Rail | Notes |
@@ -129,7 +140,7 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 |---|---|---|---|---|
 | `USART1_TX` | BlackPill · PA9 | GY-NEO7MV · RXD | 3.3 V TTL | PA9 TX → GPS RX |
 | `USART1_RX` | GY-NEO7MV · TXD | BlackPill · PA10 | 3.3 V TTL | GPS TX → PA10 RX; NMEA/UBX 9600 bps |
-| `PPS_NC` | GY-NEO7MV · PPS | not connected | 3.3 V | optional; not wired in this build (leave stub) |
+| `GPS_PPS` | GY-NEO7MV · PPS | BlackPill · PA1 | 3.3 V | 1 Hz pulse-per-second input; wired per #80 (was left unconnected) |
 
 ### USART2 — E22-400T30D-V2 payload TX
 
@@ -150,26 +161,35 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 | `ADC_BAT` | 20 kΩ top resistor / 10 kΩ bottom resistor junction | BlackPill · PA4 (ADC1_IN4) | 0–2.80 V | max 2.80 V at 8.4 V pack; 100 nF (C10) from PA4 node to GND, across the 10 kΩ |
 | `DIV_BOTTOM` | 10 kΩ bottom resistor | GND | 0 V | ratio 3:1 (20 kΩ / 10 kΩ); `V_bat = ADC/4095 × 3.3 × 3` |
 
-### User I/O — status LED, buzzer, KEY
+### User I/O — status LEDs, buzzer, KEY
 
 | Net | From (module · pin) | To (module · pin) | Rail | Notes |
 |---|---|---|---|---|
-| `PB0_LED` | BlackPill · PB0 (TIM3_CH3 PWM) | 330 Ω resistor (LED anode side) | 3.3 V domain | ~4.5 mA; PWM brightness is the course PWM requirement |
-| `LED_A` | 330 Ω resistor | Status LED · anode | 3.3 V domain | 330 Ω in series with PB0 |
-| `LED_K` | Status LED · cathode | GND | 0 V | — |
+| `PB0_LED` | BlackPill · PB0 (TIM3_CH3 PWM) | 330 Ω resistor R_LED1 (LED1 anode side) | 3.3 V domain | ~4.5 mA; PWM brightness is the course PWM requirement |
+| `LED1_A` | 330 Ω resistor | Status LED1 · anode | 3.3 V domain | 330 Ω in series with PB0 |
+| `LED1_K` | Status LED1 · cathode | GND | 0 V | — |
+| `PB1_LED` | BlackPill · PB1 (GPIO) | 330 Ω resistor R_LED2 (LED2 anode side) | 3.3 V domain | ~4.5 mA; second status LED (EasyEDA `LED_STAT2` / `R4`), #80 |
+| `LED2_A` | 330 Ω resistor | Status LED2 · anode | 3.3 V domain | 330 Ω in series with PB1 |
+| `LED2_K` | Status LED2 · cathode | GND | 0 V | — |
 | `PB7_BZ` | BlackPill · PB7 (TIM4 PWM) | Active buzzer module · I/O trigger | 3.3 V | < 1 mA trigger; alarm tone / recovery beacon |
-| `KEY_PA0` | BlackPill · PA0 (EXTI0) | KEY button · one side | 3.3 V | button to GND; internal pull-up; debounced in firmware; mode cycle to FSM |
-| `KEY_GND` | KEY button · other side | GND | 0 V | — |
 
-### SWD — ST-LINK V2
+**KEY — onboard only, no external net (#80).** The EasyEDA carrier has no KEY button and leaves PA0
+unconnected; the BlackPill's onboard KEY button on PA0 is used. There is no KEY header, no perfboard
+KEY part and no `KEY_PA0` / `KEY_GND` wire. Firmware still reads PA0 (EXTI0 or polling, debounced)
+for the mode cycle to the FSM. The button polarity is **to be verified on the board in hand**: the
+assumption is active-high, held by the board's onboard pull-down.
+
+### SWD — ST-LINK V2 (3-pin header, no NRST)
 
 | Net | From (module · pin) | To (module · pin) | Rail | Notes |
 |---|---|---|---|---|
 | `SWDIO` | BlackPill · PA13 | ST-LINK V2 · SWDIO | 3.3 V | — |
 | `SWCLK` | BlackPill · PA14 | ST-LINK V2 · SWCLK | 3.3 V | — |
-| `SWD_NRST` | BlackPill · NRST | ST-LINK V2 · NRST | 3.3 V | reset line |
-| `SWD_3V3` (VAPP) | ST-LINK V2 · 3.3 V (VAPP / target voltage sense) | BlackPill · 3V3 pin | 3.3 V | **do not connect while the payload is powered** (blueprint: "No 3V3 pin while board is powered"); connect only for unpowered bench target-voltage sensing |
 | `SWD_GND` | ST-LINK V2 · GND | star GND | 0 V | — |
+
+The SWD header (J8) is **3 pins: SWDIO, SWCLK, GND** (#80, matching EasyEDA `J_SWD`). `NRST` is
+not wired — use the BlackPill reset button or a software reset — and the header carries no 3.3 V
+VAPP pin, so the ST-LINK target-voltage sense is never connected to the payload.
 
 ### Free / unused pins
 
@@ -178,10 +198,11 @@ payload is on. `hardware/schematic.svg` uses the same net tags in the **Net** co
 | PA5 | free | held for the future separation servo (#67); **no servo wiring in this build** |
 | PA6, PA7 | free | unconnected |
 | PA15 | free | unconnected |
-| PB1 | free | unconnected |
 | PB10 | free | unconnected |
 | PC13 | free | unconnected |
 | PA11, PA12 | not wired | BlackPill onboard USB-C D−/D+; not used by payload wiring |
+| PA0 | onboard KEY | BlackPill onboard KEY button; no external net and no header |
+| NRST | not wired | SWD header is 3-pin (SWDIO, SWCLK, GND); reset button on the board |
 
 ## Ground station (off-payload, separate assembly)
 
@@ -202,20 +223,23 @@ payload perfboard and shares no ground wire with the payload; the link is RF onl
 
 | Pin | Function on this build | Net / connection | Notes |
 |---|---|---|---|
-| PA0 | GPIO / EXTI0 | `KEY_PA0` → KEY button → GND | internal pull-up; debounced |
+| PA0 | GPIO / EXTI0 | onboard BlackPill KEY button — no external net | no KEY header; polarity to verify (assumed active-high, onboard pull-down); debounced |
+| PA1 | GPIO / TIM capture | `GPS_PPS` ← GY-NEO7MV PPS | 1 Hz pulse-per-second input (#80) |
 | PA2 | USART2_TX | `USART2_TX` → E22 RXD | — |
 | PA3 | USART2_RX | `USART2_RX` ← E22 TXD | — |
 | PA4 | ADC1_IN4 | `ADC_BAT` ← 20 kΩ / 10 kΩ divider | max 2.80 V at 8.4 V pack |
 | PA5 | free | — | reserved for future separation servo (#67) |
 | PA6 | free | — | — |
 | PA7 | free | — | — |
+| PA8 | GPIO / EXTI | `IMU_INT1` ← BMI088 GPIO2/INT1 | accel interrupt (#80) |
 | PA9 | USART1_TX | `USART1_TX` → GPS RXD | 3.3 V TTL |
 | PA10 | USART1_RX | `USART1_RX` ← GPS TXD | 3.3 V TTL |
 | PA13 | SWDIO | `SWDIO` ↔ ST-LINK V2 | — |
 | PA14 | SWCLK | `SWCLK` ↔ ST-LINK V2 | — |
 | PA15 | free | — | — |
-| PB0 | TIM3_CH3 PWM | `PB0_LED` → 330 Ω → LED → GND | status LED; in build |
-| PB1 | free | — | — |
+| PB0 | TIM3_CH3 PWM | `PB0_LED` → 330 Ω → LED1 → GND | status LED1; in build |
+| PB1 | GPIO | `PB1_LED` → 330 Ω → LED2 → GND | status LED2 (#80) |
+| PB3 | GPIO / EXTI | `IMU_INT2` ← BMI088 GPIO3/INT2 | JTDO — firmware must set SWJ = SWD-only before use (#80) |
 | PB4 | GPIO | `E22_M0` → E22 M0 | — |
 | PB5 | GPIO | `E22_M1` → E22 M1 | — |
 | PB6 | GPIO | `E22_AUX` ← E22 AUX | — |
@@ -228,13 +252,15 @@ payload perfboard and shares no ground wire with the payload; the link is RF onl
 | PB14 | SPI2_MISO | `SPI2_MISO` ← microSD MISO | — |
 | PB15 | SPI2_MOSI | `SPI2_MOSI` → microSD MOSI | — |
 | PC13 | free | — | — |
-| NRST | reset | `SWD_NRST` ↔ ST-LINK V2 NRST | — |
+| NRST | reset | not wired | SWD header carries no NRST (#80); use the onboard reset button |
 | 5V | 5 V rail input | `5V_RAIL` | feeds onboard 250 mA LDO |
 | 3V3 | 3.3 V rail (LDO OUT) | `3V3_RAIL` | 37.3 mA typ / 72.6 mA peak |
 | GND | ground | `GND` | star ground |
 
 Note: the #48 resolution listed PB0 among free pins before the status LED was restored to the
-blueprint in #72. This build uses PB0 for the LED; free pins are **PA5–PA7, PA15, PB10, PB1, PC13**.
+blueprint in #72. #80 then assigned PB1 (LED2), PA1 (GPS PPS) and PA8/PB3 (BMI088 INT1/INT2) from the
+EasyEDA carrier schematic. Free pins are **PA5–PA7, PA15, PB10, PC13**; PA0 belongs to the onboard
+KEY button and NRST is not wired to the SWD header.
 
 ## Decoupling and capacitors
 
@@ -263,25 +289,27 @@ module headers in hand; verify silkscreen orientation before soldering.
 
 | Ref | Header / connector | Pins | Pins / use |
 |---|---|---|---|
-| J1 | BlackPill V3.1 — 2×20, 2.54 mm female socket strips | 40 | removable MCU bay; uses 5V, 3V3, GND, NRST, PA0, PA2, PA3, PA4, PA9, PA10, PA13, PA14, PB0, PB4–PB9, PB12–PB15 |
+| J1 | BlackPill V3.1 — 2×20, 2.54 mm female socket strips | 40 | removable MCU bay; uses 5V, 3V3, GND, PA1, PA2, PA3, PA4, PA8, PA9, PA10, PA13, PA14, PB0, PB1, PB3, PB4–PB9, PB12–PB15 |
 | J2 | E22-400T30D-V2 header (1×7) | 7 | M0, M1, RXD, TXD, AUX, VCC, GND (+ 4 mounting holes, not counted) |
 | J3 | microSD module header (1×6) | 6 | VCC, GND, CS, SCK, MISO, MOSI |
-| J4 | GY-NEO7MV GPS header (1×5) | 5 | VCC, GND, TXD, RXD, PPS (PPS left unconnected) |
+| J4 | GY-NEO7MV GPS header (1×5) | 5 | VCC, GND, TXD, RXD, PPS (PPS → PA1, #80) |
 | J5 | BMI088 Shuttle 3.0 — P1 (1×7) + P2 (1×9) | 16 | P1: VDD, VDDIO, GND, GPIO0, GPIO1, GPIO2/INT1, GPIO3/INT2; P2: CS, SCK/SCL, SDO, SDI/SDA, GPIO4, GPIO5, GPIO6, GPIO7, PROM_RW |
 | J6 | GY-63 MS5611 header (1×7) | 7 | VCC, GND, SCL, SDA, CSB, SDO, PS (SDO unused in I2C) |
 | J7 | INA219 module: 1×6 header + 2 screw terminals | 8 | VCC, GND, SCL, SDA, A0, A1 (header); VIN+, VIN− (screw terminal) |
-| J8 | ST-LINK V2 SWD points (1×5 single-pin / dupont) | 5 | SWDIO, SWCLK, NRST, GND, 3.3 V VAPP (VAPP not wired while powered) |
-| J9 | KEY button | 2 | PA0, GND |
-| J10 | Status LED (plus 330 Ω resistor soldered in line) | 2 | anode side from 330 Ω / PB0, cathode to GND |
+| J8 | ST-LINK V2 SWD header (1×3) | 3 | SWDIO, SWCLK, GND — no NRST, no 3.3 V VAPP (#80) |
+| J9 | Status LED1 (plus 330 Ω resistor soldered in line) | 2 | anode side from 330 Ω / PB0, cathode to GND |
+| J10 | Status LED2 (plus 330 Ω resistor soldered in line) | 2 | anode side from 330 Ω / PB1, cathode to GND (#80) |
 | J11 | Active buzzer module | 3 | VCC (3.3 V), I/O (PB7), GND |
 | J12 | 2S 18650 holder leads | 2 | B+, B− (through BMS tap harness) |
 | J13 | 2S BMS pads | 5 | B−, B1, B+, P−, P+ |
 | J14 | DC131 DPST switch terminals | 4 | IN+, IN−, OUT+, OUT− (2 poles) |
 | J15 | L7805 TO-220 (solder direct; tab to heatsink) | 3 | IN, GND, OUT |
 
-**Totals:** module bays J1–J8 = **94** pins; user I/O J9–J11 = **7** pins; power interfaces
-J12–J15 = **14** terminals. **Total = 115 perfboard connection points** (plus 10 capacitors C1–C10
-and the 330 Ω / 20 kΩ / 10 kΩ resistors).
+**Totals (after #80):** module bays J1–J8 = **92** pins; user I/O J9–J11 = **7** pins; power
+interfaces J12–J15 = **14** terminals. **Total = 113 perfboard connection points** (plus 10
+capacitors C1–C10 and the two 330 Ω / 20 kΩ / 10 kΩ resistors). J8 drops from 5 to 3 pins and the
+J9 KEY button (2 pins) leaves the board for the onboard BlackPill button; LED2 (J10, 2 pins) joins
+the board.
 
 ## Could not verify before build (bench checks)
 
@@ -303,10 +331,16 @@ them before first power-up and record the result in `docs/bench/`.
    UART is 3.3 V only. Confirm the module revision in hand.
 6. **INA219 A1 pin.** A1 is tied to GND for the 0x40 base address (A0 → GND); verify the breakout
    exposes A1 and its default strap. Optional second INA219 at 0x41 uses A0 → 3.3 V.
-7. **ST-LINK 3.3 V VAPP.** Blueprint says no 3V3 pin while the board is powered; this table lists
-   the 3.3 V VAPP connection but marks it unconnected in the powered payload. Connect only for
-   unpowered bench target-voltage sensing.
+7. **ST-LINK 3.3 V VAPP.** #80 drops the VAPP pin: the SWD header is 3-pin (SWDIO, SWCLK, GND) and
+   carries no 3.3 V at all, so the noisy "no 3V3 pin while powered" case cannot occur. Verify the
+   ST-LINK clone's own pin order before wiring it.
 8. **Physical module pin positions** (especially BMI088 P1/P2, GY-63 7-pin order, E22 pin order)
    follow datasheets/flyers, not a board photo; verify silkscreen before soldering.
 9. **No separation servo.** Deferred to #67; PA5 is reserved and unconnected. No servo power,
    signal or header is present.
+10. **Onboard KEY polarity (#80).** There is no external KEY net; the BlackPill onboard button on
+    PA0 is used. The assumed polarity is active-high with the board's onboard pull-down —
+    confirm with a multimeter or a one-line read of PA0 before firmware depends on it.
+11. **GPS PPS and BMI088 INT levels (#80).** `GPS_PPS` (PA1) and `IMU_INT1`/`IMU_INT2` (PA8/PB3) are
+    wired as 3.3 V logic per the EasyEDA carrier schematic; measure the GPS PPS idle level (NEO-7
+    PPS is normally 3.3 V-referenced) and confirm the BMI088 shuttle drives INT1/INT2 at 3.3 V.
