@@ -129,3 +129,9 @@ Standalone firmware `firmware/bench/led_test.c` (16 MHz HSI, no drivers, no wiri
     between the adapter TXD and RXD nets (E15-USB-T2 socket pins 3-4, CH340X pins 8-9) or the
     ground module TXD path. Ground module config not read yet; mode jumpers (8-9 M1, 10-11 M0)
     must both be fitted for mode 0.
+  - RESOLVED 2027-01-02 (tulinem, issue #83): the echo was a stray jumper cap left bridging the
+    E15-USB-T2 TXD-RXD header pins. Cap removed -> socket pin 3 (RXD) to pin 4 (TXD) meters open;
+    M0-GND and M1-GND jumper caps fitted (mode 0,0), power jumper on 5 V. Live check with
+    e22_link.elf (openocd Verified OK, target 3.27 V) on the ground E15-USB-T2 CH340 @ 9600 8N1:
+    `PING 13` .. `PING 18` received, 54 bytes in 6 s (6/6 packets, 0% loss). Both directions over
+    the air now verified.
