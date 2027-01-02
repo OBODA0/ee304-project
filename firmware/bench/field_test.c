@@ -92,11 +92,17 @@ static void usart2_init(uint32_t baud)
     USART2->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE;
 }
 
-static void usart2_putc(uint8_t b)
+/* Non-blocking line TX: field_send() fills txbuf; the main loop clocks out one byte
+ * per pass when TXE is set, so the GPS USART1 drain is never stalled (overrun). */
+static char     txbuf[192];
+static uint16_t txlen;
+static uint16_t txpos;
+
+static void tx_putc(uint8_t b)
 {
-    while ((USART2->SR & USART_SR_TXE) == 0U) {
+    if (txlen < (uint16_t)sizeof(txbuf)) {
+        txbuf[txlen++] = (char)b;
     }
-    USART2->DR = (uint32_t)b;
 }
 
 static void buzzer_init(void)
@@ -115,7 +121,7 @@ static void buzzer_set(int on)
 static void put_s(const char *s)
 {
     while (*s != '\0') {
-        usart2_putc((uint8_t)*s++);
+        tx_putc((uint8_t)*s++);
     }
 }
 
@@ -125,7 +131,7 @@ static void put_u(uint32_t v)
     int i = 0;
 
     if (v == 0U) {
-        usart2_putc('0');
+        tx_putc('0');
         return;
     }
     while (v > 0U && i < 10) {
@@ -133,14 +139,14 @@ static void put_u(uint32_t v)
         v /= 10U;
     }
     while (i > 0) {
-        usart2_putc((uint8_t)buf[--i]);
+        tx_putc((uint8_t)buf[--i]);
     }
 }
 
 static void put_i(int32_t v)
 {
     if (v < 0) {
-        usart2_putc('-');
+        tx_putc('-');
         put_u((uint32_t)(-v));
     } else {
         put_u((uint32_t)v);
@@ -149,6 +155,8 @@ static void put_i(int32_t v)
 
 static void field_send(void)
 {
+    txlen = 0U;
+    txpos = 0U;
     put_s("t=");   put_u(g_uptime_s);
     put_s(" p=");  put_i(g_baro_press_pa);
     put_s(" tc="); put_i(g_baro_temp_c_x100);
@@ -548,6 +556,10 @@ int main(void)
         }
 
         uint32_t now = millis();
+
+        if (txpos < txlen && (USART2->SR & USART_SR_TXE) != 0U) {
+            USART2->DR = (uint32_t)(uint8_t)txbuf[txpos++];
+        }
 
         if ((uint32_t)(now - last_breath) >= 10U) {
             last_breath = now;
